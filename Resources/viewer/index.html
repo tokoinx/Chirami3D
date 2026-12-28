@@ -1,20 +1,20 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' peek3d: blob: 'unsafe-eval' 'wasm-unsafe-eval'; worker-src blob:; connect-src 'self' peek3d: blob: data:; img-src 'self' peek3d: blob: data:; style-src 'unsafe-inline'">
-<title>Peek3D</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' chirami3d: blob: 'unsafe-eval' 'wasm-unsafe-eval'; worker-src blob:; connect-src 'self' chirami3d: blob: data:; img-src 'self' chirami3d: blob: data:; style-src 'unsafe-inline'">
+<title>Chirami3D</title>
 <style>
 :root { color-scheme: light dark; --bg1:#f7f7f8; --bg2:#d5d7dc; --fg:#1d1d1f; --panel:rgba(255,255,255,.8); --on:#0a63d8; }
 @media (prefers-color-scheme: dark) { :root { --bg1:#47494f; --bg2:#1c1d20; --fg:#f2f2f4; --panel:rgba(35,36,40,.8); --on:#2f7df0; } }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; overflow: hidden; }
-body { background: radial-gradient(circle at 50% 40%, var(--bg1), var(--bg2)); color: var(--fg); font: 12px/1.5 -apple-system, "Hiragino Sans", sans-serif; user-select: none; -webkit-user-select: none; cursor: default; }
+body { background: radial-gradient(circle at 50% 40%, var(--bg1), var(--bg2)); color: var(--fg); font: 12px/1.5 -apple-system, sans-serif; user-select: none; -webkit-user-select: none; cursor: default; }
 #stage { position: fixed; inset: 0; }
 canvas { display: block; cursor: grab; } canvas:active { cursor: grabbing; }
 #status { position: fixed; inset: 0; display: grid; place-content: center; text-align: center; white-space: pre-line; padding: 24px; font-size: 14px; pointer-events: none; }
-#bar { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 4px; padding: 5px; border-radius: 12px; background: var(--panel); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); max-width: calc(100% - 16px); }
+#bar { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 5px; width: max-content; border-radius: 12px; background: var(--panel); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); max-width: calc(100% - 16px); }
 button, select { font: inherit; color: inherit; border: 0; border-radius: 8px; padding: 5px 10px; background: transparent; white-space: nowrap; }
 select { max-width: 120px; }
 button:hover, select:hover { background: rgba(128,128,128,.22); }
@@ -26,16 +26,16 @@ dt { opacity: .7; } dd { margin: 0; text-align: right; font-variant-numeric: tab
 </head>
 <body>
 <div id="stage"></div>
-<div id="status">読み込み中…</div>
+<div id="status" data-i18n="loading"></div>
 <dl id="info"></dl>
 <div id="bar" hidden>
-  <button id="play" hidden>再生</button>
-  <select id="clips" aria-label="アニメーション" hidden></select>
-  <button id="spin" aria-pressed="false">回転</button>
-  <button id="wire" aria-pressed="false">ワイヤー</button>
-  <button id="grid" aria-pressed="true">床</button>
-  <button id="info-btn" aria-pressed="true">情報</button>
-  <button id="home">視点を戻す</button>
+  <button id="play" hidden data-i18n="play"></button>
+  <select id="clips" hidden></select>
+  <button id="spin" aria-pressed="false" data-i18n="spin"></button>
+  <button id="wire" aria-pressed="false" data-i18n="wire"></button>
+  <button id="grid" aria-pressed="true" data-i18n="floor"></button>
+  <button id="info-btn" aria-pressed="true" data-i18n="info"></button>
+  <button id="home" data-i18n="reset"></button>
 </div>
 <script src="viewer.js"></script>
 </body>

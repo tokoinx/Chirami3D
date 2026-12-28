@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>ja</string>
+	<string>en</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleShortVersionString</key>
@@ -13,13 +13,13 @@
 	<key>LSMinimumSystemVersion</key>
 	<string>13.0</string>
 	<key>NSHumanReadableCopyright</key>
-	<string>© 2026 toKoinX</string>
+	<string>© 2026 Chirami3D contributors. MIT License.</string>
 	<key>CFBundleExecutable</key>
-	<string>Peek3D</string>
+	<string>Chirami3D</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.tokoinx.peek3d</string>
+	<string>com.tokoinx.chirami3d</string>
 	<key>CFBundleName</key>
-	<string>Peek3D</string>
+	<string>Chirami3D</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>NSPrincipalClass</key>
@@ -95,7 +95,7 @@
 	<array>
 		<dict>
 			<key>CFBundleTypeName</key>
-			<string>3D モデル</string>
+			<string>3D Model</string>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>LSHandlerRank</key>
@@ -108,5 +108,24 @@
 			</array>
 		</dict>
 	</array>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>de</string>
+		<string>en</string>
+		<string>es</string>
+		<string>fr</string>
+		<string>id</string>
+		<string>it</string>
+		<string>ja</string>
+		<string>ko</string>
+		<string>pt-BR</string>
+		<string>ru</string>
+		<string>th</string>
+		<string>vi</string>
+		<string>zh-Hans</string>
+		<string>zh-Hant</string>
+	</array>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
 </dict>
 </plist>

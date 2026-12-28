@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>ja</string>
+	<string>en</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleShortVersionString</key>
@@ -13,15 +13,15 @@
 	<key>LSMinimumSystemVersion</key>
 	<string>13.0</string>
 	<key>NSHumanReadableCopyright</key>
-	<string>© 2026 toKoinX</string>
+	<string>© 2026 Chirami3D contributors. MIT License.</string>
 	<key>CFBundleExecutable</key>
-	<string>Peek3DPreview</string>
+	<string>Chirami3DPreview</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.tokoinx.peek3d.preview</string>
+	<string>com.tokoinx.chirami3d.preview</string>
 	<key>CFBundleName</key>
-	<string>Peek3DPreview</string>
+	<string>Chirami3DPreview</string>
 	<key>CFBundleDisplayName</key>
-	<string>Peek3D</string>
+	<string>Chirami3D</string>
 	<key>CFBundlePackageType</key>
 	<string>XPC!</string>
 	<key>NSExtension</key>
@@ -44,5 +44,22 @@
 			</array>
 		</dict>
 	</dict>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>de</string>
+		<string>en</string>
+		<string>es</string>
+		<string>fr</string>
+		<string>id</string>
+		<string>it</string>
+		<string>ja</string>
+		<string>ko</string>
+		<string>pt-BR</string>
+		<string>ru</string>
+		<string>th</string>
+		<string>vi</string>
+		<string>zh-Hans</string>
+		<string>zh-Hant</string>
+	</array>
 </dict>
 </plist>

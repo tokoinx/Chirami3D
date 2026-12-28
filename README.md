@@ -1,49 +1,93 @@
-# Peek3D
+<img src="docs/icon.png" width="96" alt="">
 
-Finder で .glb ・ .gltf ・ .fbx を選び、スペースキーを押すと、3D のまま中身を確認できるクイックルック拡張です。macOS 13 以降で動くように作っています。
+# Chirami3D
 
-## 入れ方
+[![build](https://github.com/tokoinx/Chirami3D/actions/workflows/build.yml/badge.svg)](https://github.com/tokoinx/Chirami3D/actions/workflows/build.yml)
 
-ターミナルで、このフォルダに移動して実行します。
+**Preview 3D models in Finder with the Space bar.** Select a `.glb`, `.gltf` or `.fbx` file, press Space, and look around the model without opening an app.
 
-    bash install.sh
+[日本語の README](README.ja.md)
 
-~/Applications に Peek3D.app が入ります。取り外しは次のとおりです。
+![Chirami3D preview showing a small character peeking out of a box, with model details and controls](docs/preview-en.png)
 
-    bash install.sh uninstall
+*Chirami* (チラ見) is Japanese for a quick peek.
 
-## 操作
+## Features
 
-- ドラッグ：回す
-- スクロール、ピンチ：拡大、縮小
-- 右ドラッグ：平行移動
-- 下のボタン：動きの再生、自動回転、ワイヤー、床、情報、視点を戻す
+- Drag to rotate, scroll or pinch to zoom, right-drag to pan
+- Plays animations, with a menu when the file has more than one
+- Shows triangle count, largest mesh, vertices, materials, texture size and dimensions, which is handy before importing into a game engine
+- Wireframe, floor grid and automatic rotation
+- Opens Draco, Meshopt and KTX2 compressed `.glb` files
+- Follows light and dark mode
+- 14 languages: English, 日本語, 简体中文, 繁體中文, 한국어, Español, Français, Deutsch, Italiano, Português (Brasil), Русский, Tiếng Việt, ไทย, Bahasa Indonesia
+- Works offline. The viewer page is blocked from contacting the internet
 
-## できること、できないこと
+## Requirements
 
-- Draco ・ Meshopt ・ KTX2 で圧縮された .glb も表示します。
-- .gltf は、データを 1 ファイルに埋め込んだものだけ表示できます。.bin や画像が別ファイルのものは、クイックルックが選んだファイルしか読めないため表示できません。
-- .fbx の外部テクスチャも同じ理由で読めません。形は表示します。
-- Finder のアイコン（サムネイル）は変わりません。
-- 外部との通信はしません。network.client という権限は、macOS の表示部品（WKWebView）を起動するために必要なもので、画面側の設定（CSP）で外部への接続を禁じています。
+- macOS 13 or later
+- Apple's command line tools (`xcode-select --install`). Xcode itself is not needed
 
-## 表示されないとき
+## Install
 
-1. システム設定で ｢拡張機能｣ を検索し、クイックルックの Peek3D がオンか確かめる。
-2. 種類名を確かめる：mdls -name kMDItemContentType ファイル.glb
-3. 登録を確かめる：pluginkit -m -v -i com.tokoinx.peek3d.preview
-4. 直接開いてみる：qlmanage -p ファイル.glb
-5. 別の 3D アプリを入れた後に出なくなったら、install.sh をもう一度実行する（種類名を調べ直します）。
+```bash
+git clone https://github.com/tokoinx/Chirami3D.git
+cd Chirami3D
+bash install.sh
+```
 
-## 構成
+This builds the app on your Mac and puts it in `~/Applications`. Try it on `samples/chirami.glb`.
 
-- Sources/PreviewViewController.swift：スペースキーで呼ばれる拡張
-- Sources/ModelView.swift：表示部品（拡張とアプリで共用）
-- Sources/main.swift：アプリ本体
-- web/viewer.js：3D 表示の元のコード。直したら web で npm install と npm run build
-- Resources/viewer：組み立て済みの表示部分
+To update, run `git pull` and then `bash install.sh` again. To remove it, run `bash install.sh uninstall`.
 
-## 使用しているもの
+## Limitations
 
-- three.js（MIT、LICENSE-three.txt）
-- Draco、Basis Universal のデコーダー（Apache License 2.0）
+- A `.gltf` file works only if its data is embedded. Quick Look can read only the selected file, so separate `.bin` files and images are out of reach. Export as `.glb` instead.
+- For the same reason, an `.fbx` file with external textures appears without them.
+- Finder icons do not change.
+
+## Troubleshooting
+
+If no preview appears:
+
+- Open System Settings, search for "Extensions", and check that Chirami3D is on under Quick Look.
+- Run `bash install.sh` again after installing another 3D app. Such apps can change how macOS identifies `.glb` files, and the installer checks for this.
+- Open the file directly with `qlmanage -p file.glb`.
+- Check the registration with `pluginkit -m -v -i com.tokoinx.chirami3d.preview`.
+
+When reporting a problem, please include your macOS version and the output of `mdls -name kMDItemContentType file.glb`.
+
+## Privacy
+
+The extension runs in Apple's sandbox and can read only the file you preview. It has the `com.apple.security.network.client` permission because macOS's web view does not start without it. The page's Content Security Policy blocks connections to any outside server.
+
+## Development
+
+| Path | Contents |
+| --- | --- |
+| `Sources/PreviewViewController.swift` | The Quick Look extension |
+| `Sources/ModelView.swift` | The model view, shared by the extension and the app |
+| `Sources/Strings.swift` | Language selection |
+| `Sources/main.swift` | The app, which is also a simple viewer |
+| `web/viewer.js` | Source of the 3D viewer |
+| `Resources/viewer` | The built viewer and its translations |
+
+After changing `web/viewer.js`, rebuild it:
+
+```bash
+cd web
+npm ci
+npm run build
+```
+
+### Translations
+
+Each language is one file in `Resources/viewer/locales`. To add one, copy `en.json`, translate it, and add its code to `CFBundleLocalizations` in both `Info.plist` files. Except for Japanese and English, the translations were made by AI and have not been checked by native speakers. Corrections are welcome.
+
+## Original version
+
+The original Japanese-only version, then called Peek3D, is kept at the [`original-ja`](https://github.com/tokoinx/Chirami3D/tree/original-ja) tag.
+
+## License
+
+[MIT](LICENSE). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the software it includes.

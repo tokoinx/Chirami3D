@@ -1,15 +1,15 @@
 import Cocoa
 
-/// 拡張を macOS に届けるための入れ物。単体の簡易ビューアーとしても使える。
+/// The container that delivers the extension to macOS. It also works as a simple viewer.
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var windows: [NSWindow] = []
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let menu = NSMenu(), appItem = NSMenuItem(), fileItem = NSMenuItem()
-        let appMenu = NSMenu(), fileMenu = NSMenu(title: "ファイル")
-        appMenu.addItem(withTitle: "Peek3D を終了", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
-        fileMenu.addItem(withTitle: "開く…", action: #selector(chooseFile), keyEquivalent: "o")
-        fileMenu.addItem(withTitle: "閉じる", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        let appMenu = NSMenu(), fileMenu = NSMenu(title: Strings["file"])
+        appMenu.addItem(withTitle: Strings["quit"], action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        fileMenu.addItem(withTitle: Strings["open"], action: #selector(chooseFile), keyEquivalent: "o")
+        fileMenu.addItem(withTitle: Strings["close"], action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         appItem.submenu = appMenu
         fileItem.submenu = fileMenu
         menu.addItem(appItem)
@@ -24,24 +24,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     func application(_ application: NSApplication, open urls: [URL]) { urls.forEach(open) }
 
     private func showWelcome() {
-        let text = NSTextField(wrappingLabelWithString: """
-            Finder で .glb ・ .gltf ・ .fbx を選び、スペースキーを押してください。
-
-            表示されないときは、システム設定で ｢拡張機能｣ を検索し、｢クイックルック｣ の Peek3D をオンにしてください。
-            このアプリは閉じても構いません。
-            """)
-        let button = NSButton(title: "3D ファイルを開く…", target: self, action: #selector(chooseFile))
+        let text = NSTextField(wrappingLabelWithString: Strings["welcome"])
+        let button = NSButton(title: Strings["openButton"], target: self, action: #selector(chooseFile))
         let stack = NSStackView(views: [text, button])
         stack.orientation = .vertical
         stack.spacing = 20
         stack.edgeInsets = NSEdgeInsets(top: 24, left: 28, bottom: 24, right: 28)
         text.preferredMaxLayoutWidth = 380
-        present(stack, title: "Peek3D", size: NSSize(width: 440, height: 230))
+        present(stack, title: "Chirami3D", size: NSSize(width: 440, height: 260))
     }
 
     @objc private func chooseFile() {
         let panel = NSOpenPanel()
-        panel.message = ".glb ・ .gltf ・ .fbx を選んでください"
+        panel.message = Strings["choose"]
         panel.allowsMultipleSelection = true
         if panel.runModal() == .OK { panel.urls.forEach(open) }
     }

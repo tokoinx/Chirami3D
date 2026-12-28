@@ -1,4 +1,4 @@
-// この Mac で .glb などに割り当てられている種類名（UTI）を調べて出力する（組み立て時だけ使う）
+// Build-time helper: prints the type names (UTIs) this Mac assigns to each file extension.
 import Foundation
 import UniformTypeIdentifiers
 

@@ -1,7 +1,7 @@
 import Cocoa
 import WebKit
 
-/// 3D モデルを表示する部品。クイックルック拡張とアプリ本体の両方で使う。
+/// Shows a 3D model. Used by both the Quick Look extension and the app.
 final class ModelView: NSView, WKNavigationDelegate {
     private let handler = ModelSchemeHandler()
     private var webView: DraggableWebView!
@@ -18,9 +18,9 @@ final class ModelView: NSView, WKNavigationDelegate {
         addSubview(webView)
     }
 
-    required init?(coder: NSCoder) { fatalError("init(coder:) は使わない") }
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
 
-    /// onReady は、画面の準備ができたとき（遅くとも 3 秒後）に 1 度だけ呼ばれる。
+    /// `onReady` is called exactly once, when the page is ready or after 3 seconds at the latest.
     func show(data: Data, fileName: String, onReady: (() -> Void)? = nil) {
         self.onReady = onReady
         handler.model = data
@@ -29,8 +29,11 @@ final class ModelView: NSView, WKNavigationDelegate {
         parts.scheme = ModelSchemeHandler.scheme
         parts.host = "app"
         parts.path = "/index.html"
-        parts.queryItems = [URLQueryItem(name: "file", value: fileName)]
-        // URLComponents は "+" を残すが、JavaScript 側では空白と読まれるため置き換える
+        parts.queryItems = [
+            URLQueryItem(name: "file", value: fileName),
+            URLQueryItem(name: "lang", value: Strings.language),
+        ]
+        // URLComponents keeps "+", but JavaScript would read it as a space
         parts.percentEncodedQuery = parts.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
         guard let url = parts.url else { finish(); return }
         webView.load(URLRequest(url: url))
@@ -48,10 +51,10 @@ final class ModelView: NSView, WKNavigationDelegate {
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { showMessage(error.localizedDescription) }
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { showMessage(error.localizedDescription) }
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
-        showMessage("表示処理が途中で終了しました。ファイルが大きすぎる可能性があります。")
+        showMessage(Strings["crashed"])
     }
 
-    /// 自分の画面以外への移動はすべて断る
+    /// Refuses to navigate anywhere outside the bundled page.
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {
         action.request.url?.scheme == ModelSchemeHandler.scheme ? .allow : .cancel
     }
@@ -71,18 +74,18 @@ final class ModelView: NSView, WKNavigationDelegate {
     }
 }
 
-/// ドラッグで窓が動かず、モデルが回るようにする
+/// Makes a drag rotate the model instead of moving the window.
 final class DraggableWebView: WKWebView {
     override var mouseDownCanMoveWindow: Bool { false }
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }
 
-/// peek3d://app/… を、同梱の画面ファイルと、選ばれたモデル 1 つだけに対応させる
+/// Serves chirami3d://app/… from the bundled viewer files and the one selected model, and nothing else.
 final class ModelSchemeHandler: NSObject, WKURLSchemeHandler {
-    static let scheme = "peek3d"
+    static let scheme = "chirami3d"
     var model: Data?
 
-    // ここに無い名前は、すべて 404 にする
+    // Any other path gets a 404
     private static let files: [String: String] = [
         "/index.html": "text/html; charset=utf-8",
         "/viewer.js": "text/javascript; charset=utf-8",
@@ -93,17 +96,9 @@ final class ModelSchemeHandler: NSObject, WKURLSchemeHandler {
         "/libs/basis/basis_transcoder.wasm": "application/wasm",
     ]
 
-    /// 拡張の中では自分の Resources、アプリ本体では内蔵の拡張の Resources を見る
-    private static let root: URL = {
-        let own = Bundle.main.bundleURL.appendingPathComponent("Contents/Resources/viewer")
-        if FileManager.default.fileExists(atPath: own.path) { return own }
-        return Bundle.main.bundleURL
-            .appendingPathComponent("Contents/PlugIns/Peek3DPreview.appex/Contents/Resources/viewer")
-    }()
-
     func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {
         guard let url = task.request.url else { return }
-        // モデルとして渡すのは、画面が開いているファイル自身だけ（隣のファイルは読めない）
+        // Only the selected file is ever handed over, never its neighbors
         if url.path.hasPrefix("/model/") {
             if let model, url.path == "/model/current" {
                 reply(task, url, 200, "application/octet-stream", model)
@@ -112,15 +107,16 @@ final class ModelSchemeHandler: NSObject, WKURLSchemeHandler {
             }
             return
         }
-        if let type = Self.files[url.path],
-           let data = try? Data(contentsOf: Self.root.appendingPathComponent(url.path)) {
+        let locale = Strings.available.contains { url.path == "/locales/\($0).json" }
+        if let type = Self.files[url.path] ?? (locale ? "application/json" : nil),
+           let data = try? Data(contentsOf: ViewerFiles.root.appendingPathComponent(url.path)) {
             reply(task, url, 200, type, data)
         } else {
             reply(task, url, 404, "text/plain", Data())
         }
     }
 
-    func webView(_ webView: WKWebView, stop task: WKURLSchemeTask) {} // すべて即答するので、することがない
+    func webView(_ webView: WKWebView, stop task: WKURLSchemeTask) {} // Every request is answered at once
 
     private func reply(_ task: WKURLSchemeTask, _ url: URL, _ status: Int, _ type: String, _ data: Data) {
         let headers = ["Content-Type": type, "Content-Length": String(data.count), "Cache-Control": "no-store"]
@@ -128,4 +124,15 @@ final class ModelSchemeHandler: NSObject, WKURLSchemeHandler {
         task.didReceive(data)
         task.didFinish()
     }
+}
+
+/// Where the bundled viewer files live.
+enum ViewerFiles {
+    /// The extension holds the viewer files; the app borrows them from its built-in extension.
+    static let root: URL = {
+        let own = Bundle.main.bundleURL.appendingPathComponent("Contents/Resources/viewer")
+        if FileManager.default.fileExists(atPath: own.path) { return own }
+        return Bundle.main.bundleURL
+            .appendingPathComponent("Contents/PlugIns/Chirami3DPreview.appex/Contents/Resources/viewer")
+    }()
 }
