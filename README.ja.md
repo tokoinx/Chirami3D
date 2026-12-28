@@ -65,7 +65,7 @@ bash install.sh
 
 ## オリジナル版
 
-改名前の、日本語だけの Peek3D は、[`original-ja`](https://github.com/tokoinx/Chirami3D/tree/original-ja) のタグに残しています。
+改名前の、日本語だけの Peek3D は、[`original-ja`](https://github.com/tokoinx/Chirami3D/tree/original-ja) のブランチに残しています。
 
 ## ライセンス
 

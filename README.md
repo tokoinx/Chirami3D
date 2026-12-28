@@ -86,7 +86,7 @@ Each language is one file in `Resources/viewer/locales`. To add one, copy `en.js
 
 ## Original version
 
-The original Japanese-only version, then called Peek3D, is kept at the [`original-ja`](https://github.com/tokoinx/Chirami3D/tree/original-ja) tag.
+The original Japanese-only version, then called Peek3D, is kept on the [`original-ja`](https://github.com/tokoinx/Chirami3D/tree/original-ja) branch.
 
 ## License
 

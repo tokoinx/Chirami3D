@@ -11,10 +11,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-14, macos-15, macos-latest]
+        os: [macos-15, macos-26]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Build and install
         run: bash install.sh
       - name: Check the registration
@@ -22,18 +22,29 @@ jobs:
           sw_vers
           mdls -name kMDItemContentType samples/chirami.glb || true
           pluginkit -m -v -i com.tokoinx.chirami3d.preview | grep com.tokoinx.chirami3d.preview
-      - name: Take a picture of the preview
-        continue-on-error: true
+      - name: The preview appears in English and Japanese
         run: |
+          xcrun swiftc tests/read_screen.swift -o "$RUNNER_TEMP/read_screen"
+          check() { # name, language, expected text
+            screencapture -x "$1.png"
+            "$RUNNER_TEMP/read_screen" "$1.png" "$2" | tee "$RUNNER_TEMP/text"
+            grep -q "$3" "$RUNNER_TEMP/text" && grep -q "28,620" "$RUNNER_TEMP/text"
+          }
           killall Chirami3D || true
           qlmanage -p samples/chirami.glb >/dev/null 2>&1 &
-          sleep 15
-          screencapture -x quicklook.png
+          sleep 20
+          check quicklook-en en-US Wireframe
+          killall qlmanage || true
+          defaults write -g AppleLanguages -array ja-JP en-US
+          killall Chirami3DPreview || true
+          qlmanage -p samples/chirami.glb >/dev/null 2>&1 &
+          sleep 20
+          check quicklook-ja ja-JP 三角形
           killall qlmanage || true
           open -a "$HOME/Applications/Chirami3D.app" samples/chirami.glb
           sleep 10
-          screencapture -x app.png
-      - uses: actions/upload-artifact@v4
+          check app-ja ja-JP 三角形
+      - uses: actions/upload-artifact@v5
         if: always()
         with:
           name: screenshots-${{ matrix.os }}
@@ -44,8 +55,8 @@ jobs:
   viewer:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - name: The built viewer matches its source
