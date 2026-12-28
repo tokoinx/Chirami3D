@@ -23,7 +23,7 @@
 
 ## 必要なもの
 
-- macOS 13 以降
+- macOS 13 以降（macOS 15 と 26 で自動検査しています）
 - Apple のコマンドラインツール（`xcode-select --install`）。Xcode 本体は不要です
 
 ## 入れ方

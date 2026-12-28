@@ -25,7 +25,7 @@
 
 ## Requirements
 
-- macOS 13 or later
+- macOS 13 or later (automatically tested on macOS 15 and 26)
 - Apple's command line tools (`xcode-select --install`). Xcode itself is not needed
 
 ## Install
