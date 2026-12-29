@@ -200,9 +200,9 @@ jobs:
           path: Chirami3D-windows-*.zip
           if-no-files-found: error
   release:
-    # Publishes the Windows files once for each new version, after every test has passed
+    # Publishes the Windows files once for each new version, after the Windows tests have passed
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [macos, viewer, windows]
+    needs: [viewer, windows] # the files are for Windows; the Mac version is built on each user's Mac
     runs-on: ubuntu-latest
     permissions:
       contents: write

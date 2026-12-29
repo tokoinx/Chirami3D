@@ -154,7 +154,7 @@ cmake -S windows -B build -A x64
 cmake --build build --config Release
 ```
 
-A new version number in `windows/CMakeLists.txt` publishes a release once all tests pass on `main`.
+A new version number in `windows/CMakeLists.txt` publishes a release once the Windows tests pass on `main`.
 
 ### Translations
 
