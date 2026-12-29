@@ -25,8 +25,13 @@ jobs:
       - name: Finder gets a 3D icon
         run: |
           xcrun swiftc tests/thumbnail.swift -o "$RUNNER_TEMP/thumbnail"
-          "$RUNNER_TEMP/thumbnail" samples/chirami.glb icon.png | tee "$RUNNER_TEMP/icon"
-          grep -E 'orange [1-9][0-9]% blue [1-9][0-9]% clear [1-9][0-9]%' "$RUNNER_TEMP/icon"
+          for file in samples/chirami.glb tests/models/draco.glb tests/models/meshopt.glb tests/models/blender.fbx tests/models/textured.fbx; do
+            echo "$file"
+            "$RUNNER_TEMP/thumbnail" "$file" "icon-$(basename "$file").png" | tee "$RUNNER_TEMP/icon"
+            grep -E 'orange [1-9][0-9]% blue ([5-9]|[1-9][0-9])% clear [1-9][0-9]%' "$RUNNER_TEMP/icon"
+          done
+          echo "Kaydara FBX Binary, but not really" > "$RUNNER_TEMP/damaged.fbx"
+          if "$RUNNER_TEMP/thumbnail" "$RUNNER_TEMP/damaged.fbx" damaged.png; then exit 1; fi
       - name: A folder of large models gets its icons quickly
         run: |
           python3 tests/make_large.py "$RUNNER_TEMP/large" 20
@@ -38,11 +43,6 @@ jobs:
           mkdir "$RUNNER_TEMP/jpeg" && cp tests/jpeg.swift "$RUNNER_TEMP/jpeg/main.swift"
           xcrun swiftc -O "$RUNNER_TEMP/jpeg/main.swift" Sources/SmallJPEG.swift -o "$RUNNER_TEMP/jpegtest"
           "$RUNNER_TEMP/jpegtest" tests/jpeg
-      - name: Damaged files are refused without a crash
-        run: |
-          cp tests/damaged.swift "$RUNNER_TEMP/main.swift"
-          xcrun swiftc -O "$RUNNER_TEMP/main.swift" Sources/ModelFile.swift -o "$RUNNER_TEMP/damaged"
-          "$RUNNER_TEMP/damaged" samples/chirami.glb
       - name: The preview appears in English and Japanese
         if: matrix.os != 'macos-15-intel' # this virtual machine has no GPU, which WebGL needs
         run: |
@@ -88,6 +88,20 @@ jobs:
         run: |
           /bin/bash -c "$(cat get.sh)" get preview
           pluginkit -m -i com.tokoinx.chirami3d.preview | grep preview
+  core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Models are read without memory errors, even when damaged
+        run: |
+          options="-O1 -g -w -Icore/third_party -fsanitize=address,undefined -fno-sanitize=alignment"
+          for file in core/*.cpp core/third_party/*.cpp core/third_party/meshopt/*.cpp tests/core.cpp; do
+            g++ -std=c++20 $options -c "$file" -o "$RUNNER_TEMP/$(basename "$file").o" &
+          done
+          gcc $options -c core/third_party/ufbx.c -o "$RUNNER_TEMP/ufbx.o"
+          wait
+          g++ -fsanitize=address,undefined "$RUNNER_TEMP"/*.o -o "$RUNNER_TEMP/core"
+          "$RUNNER_TEMP/core" samples/chirami.glb tests/models/*
   viewer:
     runs-on: ubuntu-latest
     steps:
@@ -149,6 +163,7 @@ jobs:
           copy samples\chirami.glb after.glb
           visitor "cmd /c (echo 9& echo 3)| $install -Zip $env:ZIP"
           visitor 'chirami_test.exe icon samples\chirami.glb icon.png'
+          foreach ($file in 'draco.glb', 'meshopt.glb', 'blender.fbx', 'textured.fbx') { visitor "chirami_test.exe icon tests\models\$file $file.png 5" }
           visitor 'chirami_test.exe none damaged.glb'
           visitor $previews 1
           visitor "$install all -Zip $env:ZIP"
@@ -202,7 +217,7 @@ jobs:
   release:
     # Publishes the Windows files once for each new version, after the Windows tests have passed
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [viewer, windows] # the files are for Windows; the Mac version is built on each user's Mac
+    needs: [core, viewer, windows] # the files are for Windows; the Mac version is built on each user's Mac
     runs-on: ubuntu-latest
     permissions:
       contents: write

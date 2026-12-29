@@ -4,7 +4,7 @@
 
 [![build](https://github.com/tokoinx/Chirami3D/actions/workflows/build.yml/badge.svg)](https://github.com/tokoinx/Chirami3D/actions/workflows/build.yml)
 
-**See 3D models in Finder and Windows Explorer, without opening an app.** Look around a `.glb`, `.gltf` or `.fbx` model with the Space bar on a Mac or in the preview pane on Windows. Files in `.glb` and `.gltf` format also show the model itself as their icon.
+**See 3D models in Finder and Windows Explorer, without opening an app.** Look around a `.glb`, `.gltf` or `.fbx` model with the Space bar on a Mac or in the preview pane on Windows. The files also show the model itself as their icon.
 
 [日本語の README](README.ja.md)
 
@@ -14,12 +14,12 @@
 
 ## Features
 
-- 3D pictures as file icons for `.glb` and `.gltf` files
+- 3D pictures as file icons
 - Drag to rotate, scroll or pinch to zoom, right-drag to pan
 - Plays animations, with a menu when the file has more than one
 - Shows triangle count, largest mesh, vertices, materials, texture size and dimensions, which is handy before importing into a game engine
 - Wireframe, floor grid and automatic rotation
-- The preview opens Draco, Meshopt and KTX2 compressed `.glb` files
+- Opens `.glb` files compressed with Draco, Meshopt or KTX2
 - Follows light and dark mode
 - 14 languages: English, 日本語, 简体中文, 繁體中文, 한국어, Español, Français, Deutsch, Italiano, Português (Brasil), Русский, Tiếng Việt, ไทย, Bahasa Indonesia
 - Works on macOS and Windows, and offline. The viewer page is blocked from contacting the internet
@@ -93,7 +93,7 @@ The files come from the [latest release](https://github.com/tokoinx/Chirami3D/re
 - On Windows, the Space bar does nothing. Use the preview pane.
 - A `.gltf` file works only if its data is embedded. The preview can read only the selected file, so separate `.bin` files and images are out of reach. Export as `.glb` instead.
 - For the same reason, an `.fbx` file with external textures appears without them.
-- Icons are still pictures. `.fbx` files, files compressed with Draco or Meshopt, and files over 300 MB keep their normal icon. KTX2 textures appear as plain color.
+- Icons are still pictures. Files over 300 MB keep their normal icon, and KTX2 textures appear as plain color in icons.
 
 ## Troubleshooting
 
@@ -128,7 +128,6 @@ On macOS, the extensions run in Apple's sandbox and can read only the file being
 | --- | --- |
 | `Sources/PreviewViewController.swift` | The Space bar preview extension |
 | `Sources/ThumbnailProvider.swift` | The Finder icon extension |
-| `Sources/ModelFile.swift`, `Sources/ModelPicture.swift` | Reading a model and drawing its icon |
 | `Sources/SmallJPEG.swift` | Fast reading of large textures for icons |
 | `Sources/ModelView.swift` | The model view, shared by the preview extension and the app |
 | `Sources/Strings.swift` | Language selection |
@@ -136,7 +135,7 @@ On macOS, the extensions run in Apple's sandbox and can read only the file being
 | `web/viewer.js` | Source of the 3D viewer |
 | `Resources/viewer` | The built viewer and its translations, shared by both systems |
 | `windows/src/preview.cpp`, `windows/src/thumbnail.cpp` | The Windows preview pane and icons |
-| `windows/src/model.cpp` | Reading a model and drawing its icon on Windows |
+| `core/` | Reading a model and drawing its icon, in C++, shared by both systems |
 | `windows/install.ps1` | The Windows installer |
 
 After changing `web/viewer.js`, rebuild it:

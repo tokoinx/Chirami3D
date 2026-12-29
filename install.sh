@@ -123,6 +123,19 @@ add_types() { # plist, extensions...
   done < <("$WORK/detect_types" "$@")
 }
 
+# The C++ part that reads and draws models, one file per processor core
+build_core() {
+  local file jobs=() options=(-O2 -w -fvisibility=hidden -Icore/third_party -isysroot "$(xcrun --sdk macosx --show-sdk-path)" -target "$(uname -m)-apple-macos13.0")
+  mkdir "$WORK/core"
+  for file in core/*.cpp core/third_party/*.cpp core/third_party/meshopt/*.cpp; do
+    xcrun clang++ -std=c++20 "${options[@]}" -c "$file" -o "$WORK/core/$(basename "$file").o" &
+    jobs+=($!)
+  done
+  xcrun clang "${options[@]}" -c core/third_party/ufbx.c -o "$WORK/core/ufbx.o" &
+  jobs+=($!)
+  for file in "${jobs[@]}"; do wait "$file"; done # stops here if one of them failed
+}
+
 # An extension has no main of its own; it starts at NSExtensionMain, provided by macOS
 build_extension() { # name, plist, sources...
   local name="$1" plist="$2"
@@ -147,8 +160,10 @@ else
   cp -R Resources/viewer "$APP/Contents/Resources/viewer" # the app's own viewer needs these
 fi
 if [[ $CHOICE != preview ]]; then
-  build_extension Chirami3DThumbnail Resources/Thumbnail-Info.plist Sources/ThumbnailProvider.swift Sources/ModelPicture.swift Sources/ModelFile.swift Sources/SmallJPEG.swift
-  add_types "$PLUGINS/Chirami3DThumbnail.appex/Contents/Info.plist" glb gltf
+  build_core
+  build_extension Chirami3DThumbnail Resources/Thumbnail-Info.plist Sources/ThumbnailProvider.swift Sources/ModelPicture.swift Sources/SmallJPEG.swift \
+    -import-objc-header core/chirami_core.h "$WORK"/core/*.o -lc++
+  add_types "$PLUGINS/Chirami3DThumbnail.appex/Contents/Info.plist" glb gltf fbx
 fi
 
 msg "2/3 Signing…" "2/3 署名しています…"

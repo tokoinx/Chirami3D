@@ -24,11 +24,11 @@ final class ThumbnailProvider: QLThumbnailProvider {
 
     private static func reply(to request: QLFileThumbnailRequest) throws -> QLThumbnailReply {
         let size = try request.fileURL.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
-        guard size <= maximumBytes else { throw ModelFile.Problem.tooLarge }
-        let model = try ModelFile(data: Data(contentsOf: request.fileURL, options: .mappedIfSafe))
+        guard size <= maximumBytes else { throw CocoaError(.fileReadTooLarge) }
+        let data = try Data(contentsOf: request.fileURL, options: .mappedIfSafe)
         let side = min(request.maximumSize.width, request.maximumSize.height)
-        guard side > 0, let image = ModelPicture.draw(model, pixels: min(max(side * request.scale, 64), 1024)) else {
-            throw ModelFile.Problem.unsupported
+        guard side > 0, let image = ModelPicture.draw(data, pixels: Int(min(max(side * request.scale, 64), 1024))) else {
+            throw CocoaError(.fileReadCorruptFile)
         }
         let area = CGSize(width: side, height: side)
         return QLThumbnailReply(contextSize: area, currentContextDrawing: {

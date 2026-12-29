@@ -1,5 +1,5 @@
 // Asks Windows for icons and previews the way Explorer does.
-//   chirami_test icon FILE PNG         saves the icon and checks the colors of samples/chirami.glb
+//   chirami_test icon FILE PNG [PERCENT]   saves the icon and checks that it is partly orange and partly blue
 //   chirami_test none FILE             fails when the file gets a 3D icon
 //   chirami_test icons FOLDER SECONDS  gets every .glb icon in a folder, several at once
 //   chirami_test level PROGRAM         prints the rights of a running program
@@ -263,5 +263,5 @@ int wmain(int count, wchar_t** args) {
     if (mode == L"none") return FAILED(hr) ? 0 : 1;
     if (FAILED(hr) || count < 4) return 1;
     save(bitmap, args[3], WICBitmapUsePremultipliedAlpha);
-    return colorful(bitmap, 10) ? 0 : 1;
+    return colorful(bitmap, count > 4 ? _wtoi(args[4]) : 10) ? 0 : 1;
 }

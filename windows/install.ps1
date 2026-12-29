@@ -81,7 +81,7 @@ function Install-Chirami3D([string]$Choice, [string]$Zip, [string]$Here) {
         Set-Value $path '' $class
     }
     function Clear-Handlers {
-        foreach ($entry in @(@('.glb', '.gltf') | ForEach-Object { , @($_, $thumbnailSlot, $thumbnail) }) + @(@('.glb', '.gltf', '.fbx') | ForEach-Object { , @($_, $previewSlot, $preview) })) {
+        foreach ($entry in @(@('.glb', '.gltf', '.fbx') | ForEach-Object { , @($_, $thumbnailSlot, $thumbnail) }) + @(@('.glb', '.gltf', '.fbx') | ForEach-Object { , @($_, $previewSlot, $preview) })) {
             $path = "Software\Classes\$($entry[0])\ShellEx\$($entry[1])"
             if ((Get-Value $path '') -ne $entry[2]) { continue } # someone else's now
             $before = Get-Value 'Software\Chirami3D\Before' "$($entry[0])|$($entry[1])"
@@ -166,7 +166,7 @@ function Install-Chirami3D([string]$Choice, [string]$Zip, [string]$Here) {
         Set-Value "Software\Classes\CLSID\$thumbnail" '' 'Chirami3D icons'
         Set-Value "Software\Classes\CLSID\$thumbnail\InprocServer32" '' $dll
         Set-Value "Software\Classes\CLSID\$thumbnail\InprocServer32" 'ThreadingModel' 'Both'
-        foreach ($extension in '.glb', '.gltf') { Set-Handler $extension $thumbnailSlot $thumbnail }
+        foreach ($extension in '.glb', '.gltf', '.fbx') { Set-Handler $extension $thumbnailSlot $thumbnail }
     }
     if ($Choice -ne 'icons') {
         Set-Value "Software\Classes\CLSID\$preview" '' 'Chirami3D preview'

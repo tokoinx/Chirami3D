@@ -1,8 +1,10 @@
 // Explorer asks for an icon here. On any error the file keeps its normal icon.
 #include "chirami.h"
-#include "model.h"
+#include "chirami_core.h"
 
 #include <algorithm>
+#include <cstdlib>
+#include <memory>
 #include <thumbcache.h>
 #include <wincodec.h>
 #include <wrl/client.h>
@@ -15,8 +17,8 @@ namespace {
 constexpr ULONGLONG maximumBytes = 300'000'000;
 
 /// Decodes an image with Windows' own codecs. Large JPEGs are read directly at a reduced size.
-chirami::Image decode(IWICImagingFactory* factory, const uint8_t* data, size_t size, int side) {
-    chirami::Image image;
+ChiramiImage decode(IWICImagingFactory* factory, const uint8_t* data, size_t size, int side) {
+    ChiramiImage image{};
     ComPtr<IWICStream> stream;
     ComPtr<IWICBitmapDecoder> decoder;
     ComPtr<IWICBitmapFrameDecode> frame;
@@ -60,8 +62,10 @@ chirami::Image decode(IWICImagingFactory* factory, const uint8_t* data, size_t s
     }
     ComPtr<IWICBitmapSource> rgba;
     if (FAILED(WICConvertBitmapSource(GUID_WICPixelFormat32bppRGBA, source.Get(), &rgba))) return image;
-    image.rgba.resize(size_t(smallWidth) * smallHeight * 4);
-    if (FAILED(rgba->CopyPixels(nullptr, smallWidth * 4, static_cast<UINT>(image.rgba.size()), image.rgba.data()))) return {};
+    size_t length = size_t(smallWidth) * smallHeight * 4;
+    std::unique_ptr<uint8_t, decltype(&std::free)> pixels(static_cast<uint8_t*>(std::malloc(length)), &std::free);
+    if (!pixels || FAILED(rgba->CopyPixels(nullptr, smallWidth * 4, static_cast<UINT>(length), pixels.get()))) return image;
+    image.rgba = pixels.release();
     image.width = static_cast<int>(smallWidth);
     image.height = static_cast<int>(smallHeight);
     return image;
@@ -93,9 +97,11 @@ public:
             hr = CoCreateInstance(CLSID_WICImagingFactory, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&factory));
             if (FAILED(hr)) return hr;
             int side = std::clamp(static_cast<int>(size), 16, 1024);
-            chirami::Image image = chirami::drawModel(bytes.data(), bytes.size(), side,
-                [&](const uint8_t* data, size_t length, int wanted) { return decode(factory.Get(), data, length, wanted); });
-            if (image.empty()) return E_FAIL;
+            ChiramiImage image = chirami_draw(bytes.data(), bytes.size(), side, [](const uint8_t* data, size_t length, int wanted, void* context) {
+                try { return decode(static_cast<IWICImagingFactory*>(context), data, length, wanted); } catch (...) { return ChiramiImage{}; }
+            }, factory.Get());
+            if (!image.rgba) return E_FAIL;
+            std::unique_ptr<uint8_t, decltype(&std::free)> owner(image.rgba, &std::free);
 
             BITMAPINFO info{};
             info.bmiHeader = {sizeof(BITMAPINFOHEADER), image.width, -image.height, 1, 32, BI_RGB};
@@ -103,7 +109,7 @@ public:
             HBITMAP result = CreateDIBSection(nullptr, &info, DIB_RGB_COLORS, &target, nullptr, 0);
             if (!result) return E_OUTOFMEMORY;
             BYTE* to = static_cast<BYTE*>(target);
-            for (size_t i = 0; i < image.rgba.size(); i += 4) { // Explorer expects blue first, multiplied by alpha
+            for (size_t i = 0; i < size_t(image.width) * image.height * 4; i += 4) { // Explorer expects blue first, multiplied by alpha
                 unsigned a = image.rgba[i + 3];
                 to[i] = static_cast<BYTE>((image.rgba[i + 2] * a + 127) / 255);
                 to[i + 1] = static_cast<BYTE>((image.rgba[i + 1] * a + 127) / 255);
