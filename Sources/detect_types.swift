@@ -2,7 +2,7 @@
 import Foundation
 import UniformTypeIdentifiers
 
-for ext in ["glb", "gltf", "fbx"] {
+for ext in CommandLine.arguments.dropFirst() {
     for type in UTType.types(tag: ext, tagClass: .filenameExtension, conformingTo: nil) where !type.isDynamic {
         print(type.identifier)
     }

@@ -1,7 +1,6 @@
 name: build
 on:
   push:
-    branches: [main]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -11,18 +10,30 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, macos-26]
+        os: [macos-15, macos-15-intel, macos-26]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
       - name: Build and install
-        run: bash install.sh
+        run: bash install.sh all
       - name: Check the registration
         run: |
           sw_vers
           mdls -name kMDItemContentType samples/chirami.glb || true
           pluginkit -m -v -i com.tokoinx.chirami3d.preview | grep com.tokoinx.chirami3d.preview
+          pluginkit -m -v -i com.tokoinx.chirami3d.thumbnail | grep com.tokoinx.chirami3d.thumbnail
+      - name: Finder gets a 3D icon
+        run: |
+          xcrun swiftc tests/thumbnail.swift -o "$RUNNER_TEMP/thumbnail"
+          "$RUNNER_TEMP/thumbnail" samples/chirami.glb icon.png | tee "$RUNNER_TEMP/icon"
+          grep -E 'orange [1-9][0-9]% blue [1-9][0-9]% clear [1-9][0-9]%' "$RUNNER_TEMP/icon"
+      - name: Damaged files are refused without a crash
+        run: |
+          cp tests/damaged.swift "$RUNNER_TEMP/main.swift"
+          xcrun swiftc -O "$RUNNER_TEMP/main.swift" Sources/ModelFile.swift -o "$RUNNER_TEMP/damaged"
+          "$RUNNER_TEMP/damaged" samples/chirami.glb
       - name: The preview appears in English and Japanese
+        if: matrix.os != 'macos-15-intel' # this virtual machine has no GPU, which WebGL needs
         run: |
           xcrun swiftc tests/read_screen.swift -o "$RUNNER_TEMP/read_screen"
           check() { # name, language, expected text
@@ -50,8 +61,22 @@ jobs:
           name: screenshots-${{ matrix.os }}
           path: "*.png"
           if-no-files-found: ignore
-      - name: Uninstall
-        run: bash install.sh uninstall
+      - name: The menu installs, changes and removes
+        run: |
+          registered() { pluginkit -m -i "com.tokoinx.chirami3d.$1" | grep "$1"; }
+          expect tests/menu.exp 9 3
+          registered thumbnail
+          if registered preview; then exit 1; fi
+          expect tests/menu.exp 4
+          if registered thumbnail; then exit 1; fi
+          test ! -e "$HOME/Applications/Chirami3D.app"
+      - name: The one-line installer works
+        if: github.event_name == 'push'
+        env:
+          CHIRAMI3D_BRANCH: ${{ github.ref_name }}
+        run: |
+          /bin/bash -c "$(cat get.sh)" get preview
+          pluginkit -m -i com.tokoinx.chirami3d.preview | grep preview
   viewer:
     runs-on: ubuntu-latest
     steps:

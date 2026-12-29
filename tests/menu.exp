@@ -1,0 +1,10 @@
+#!/usr/bin/expect
+# Runs the installer's menu like a person: menu.exp ANSWER...
+set timeout 400
+spawn bash install.sh
+foreach answer $argv {
+  expect -re {\[1\][^\n]*(:|：)} {} timeout {exit 9}
+  send "$answer\r"
+}
+expect eof
+exit [lindex [wait] 3]
