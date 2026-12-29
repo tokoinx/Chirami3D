@@ -260,6 +260,7 @@ struct ModelFile {
         let accessor = try item(document.accessors, index)
         let scale = scaled && accessor.normalized == true
         var values: [Float] = []
+        values.reserveCapacity(min(max(accessor.count, 0), 1_000_000) * 4)
         let width = try visit(accessor) { raw, offset, type in
             switch type {
             case 5120: let v = Float(raw.loadUnaligned(fromByteOffset: offset, as: Int8.self)); values.append(scale ? max(v / 127, -1) : v)

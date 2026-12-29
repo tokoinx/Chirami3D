@@ -68,6 +68,7 @@ To skip the menu, add `all`, `preview`, `icons` or `uninstall` after `install.sh
 If no preview or 3D icon appears:
 
 - Open System Settings, search for "Extensions", and check that Chirami3D is on under Quick Look.
+- In a folder with many large files, icons appear one after another the first time. macOS then remembers them.
 - If old icons remain, reopen the folder or restart Finder.
 - Run the installer again after installing another 3D app. Such apps can change how macOS identifies `.glb` files, and the installer checks for this.
 - Open the file directly with `qlmanage -p file.glb`.
@@ -86,6 +87,7 @@ The extensions run in Apple's sandbox and can read only the file being shown. Th
 | `Sources/PreviewViewController.swift` | The Space bar preview extension |
 | `Sources/ThumbnailProvider.swift` | The Finder icon extension |
 | `Sources/ModelFile.swift`, `Sources/ModelPicture.swift` | Reading a model and drawing its icon |
+| `Sources/SmallJPEG.swift` | Fast reading of large textures for icons |
 | `Sources/ModelView.swift` | The model view, shared by the preview extension and the app |
 | `Sources/Strings.swift` | Language selection |
 | `Sources/main.swift` | The app, which is also a simple viewer |

@@ -147,7 +147,7 @@ else
   cp -R Resources/viewer "$APP/Contents/Resources/viewer" # the app's own viewer needs these
 fi
 if [[ $CHOICE != preview ]]; then
-  build_extension Chirami3DThumbnail Resources/Thumbnail-Info.plist Sources/ThumbnailProvider.swift Sources/ModelPicture.swift Sources/ModelFile.swift
+  build_extension Chirami3DThumbnail Resources/Thumbnail-Info.plist Sources/ThumbnailProvider.swift Sources/ModelPicture.swift Sources/ModelFile.swift Sources/SmallJPEG.swift
   add_types "$PLUGINS/Chirami3DThumbnail.appex/Contents/Info.plist" glb gltf
 fi
 

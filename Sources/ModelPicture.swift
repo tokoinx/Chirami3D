@@ -4,21 +4,26 @@ import SceneKit
 
 /// Draws a still picture of a model on a transparent background.
 enum ModelPicture {
+    /// One renderer for every icon: starting SceneKit costs far more than drawing a picture.
+    private static let renderer: SCNRenderer? = MTLCreateSystemDefaultDevice().map { SCNRenderer(device: $0, options: nil) }
+    private static let light = studio()
+    private static let turn = NSLock()
+
     static func draw(_ model: ModelFile, pixels: CGFloat) -> NSImage? {
-        guard let device = MTLCreateSystemDefaultDevice(), let frame = Frame(model) else { return nil }
+        guard let renderer, let frame = Frame(model) else { return nil }
         let scene = SCNScene()
         scene.background.contents = NSColor.clear
-        scene.lightingEnvironment.contents = studio()
+        scene.lightingEnvironment.contents = light
         scene.lightingEnvironment.intensity = 1.3
 
         let holder = SCNNode()
         holder.simdScale = SIMD3(repeating: 1 / frame.radius)
         holder.simdPosition = -frame.center / frame.radius
         scene.rootNode.addChildNode(holder)
-        var pictures: [Int: CGImage] = [:]
+        var pictures = Pictures(model: model, side: min(max(Int(pixels) * 2, 512), 1024))
         for part in model.parts where !part.indices.isEmpty {
             let shape = geometry(part)
-            shape.materials = [material(part, model, &pictures)]
+            shape.materials = [material(part, &pictures)]
             holder.addChildNode(SCNNode(geometry: shape))
         }
 
@@ -39,7 +44,11 @@ enum ModelPicture {
         camera.simdLook(at: frame.target)
         scene.rootNode.addChildNode(camera)
 
-        let renderer = SCNRenderer(device: device, options: nil)
+        turn.lock() // files are read in parallel, but the renderer draws one icon at a time
+        defer {
+            renderer.scene = nil // frees the model
+            turn.unlock()
+        }
         renderer.scene = scene
         renderer.pointOfView = camera
         return renderer.snapshot(atTime: 0, with: CGSize(width: pixels, height: pixels), antialiasingMode: .multisampling4X)
@@ -117,16 +126,43 @@ enum ModelPicture {
         return SCNGeometry(sources: sources, elements: [element])
     }
 
-    private static func material(_ part: ModelFile.Part, _ model: ModelFile, _ pictures: inout [Int: CGImage]) -> SCNMaterial {
+    /// Decodes each texture once, no larger than an icon needs.
+    private struct Pictures {
+        let model: ModelFile
+        let side: Int
+        private var decoded: [Int: CGImage] = [:]
+
+        init(model: ModelFile, side: Int) {
+            self.model = model
+            self.side = side
+        }
+
+        mutating func image(_ index: Int) -> CGImage? {
+            if let image = decoded[index] { return image }
+            guard let data = model.imageData(texture: index) else { return nil }
+            if let small = SmallJPEG.decode(data, side: side) {
+                decoded[index] = small
+                return small
+            }
+            guard let source = CGImageSourceCreateWithData(data as CFData, [kCGImageSourceShouldCache: false] as CFDictionary) else { return nil }
+            let info = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any]
+            let longest = max(info?[kCGImagePropertyPixelWidth] as? Int ?? 0, info?[kCGImagePropertyPixelHeight] as? Int ?? 0)
+            let factor = [8, 4, 2].first { longest / $0 >= side } ?? 1 // skips work for large images
+            let options: [CFString: Any] = [kCGImageSourceSubsampleFactor: factor, kCGImageSourceShouldCacheImmediately: true]
+            decoded[index] = CGImageSourceCreateImageAtIndex(source, 0, options as CFDictionary)
+            return decoded[index]
+        }
+    }
+
+    private static func material(_ part: ModelFile.Part, _ pictures: inout Pictures) -> SCNMaterial {
         let result = SCNMaterial(), material = part.material, surface = material?.pbrMetallicRoughness
         result.lightingModel = material?.extensions?.unlit == nil ? .physicallyBased : .constant
         result.isDoubleSided = material?.doubleSided ?? false
 
-        func apply(_ use: Document.TextureUse?, to property: SCNMaterialProperty, _ pictures: inout [Int: CGImage]) -> Bool {
+        func apply(_ use: Document.TextureUse?, to property: SCNMaterialProperty, _ pictures: inout Pictures) -> Bool {
             guard let use, (use.texCoord ?? 0) == 0, part.uvs != nil else { return false }
-            if pictures[use.index] == nil { pictures[use.index] = model.imageData(texture: use.index).flatMap(picture) }
-            guard let image = pictures[use.index] else { return false }
-            let sampler = model.sampler(texture: use.index)
+            guard let image = pictures.image(use.index) else { return false }
+            let sampler = pictures.model.sampler(texture: use.index)
             property.contents = image
             property.wrapS = wrap(sampler?.wrapS)
             property.wrapT = wrap(sampler?.wrapT)
@@ -176,6 +212,8 @@ enum ModelPicture {
             let cutoff = min(max(material?.alphaCutoff ?? 0.5, 0), 1)
             result.shaderModifiers = [.surface: "if (_surface.diffuse.a < \(cutoff)) { discard_fragment(); } _surface.diffuse.a = 1.0;"]
         default:
+            // Opaque materials ignore transparency in the image. Most images have none, and a custom shader is slow to build
+            guard let use = surface?.baseColorTexture, let image = pictures.image(use.index), image.hasAlpha else { break }
             result.shaderModifiers = [.surface: "_surface.diffuse.a = 1.0;"]
         }
         return result
@@ -185,12 +223,6 @@ enum ModelPicture {
         guard v.count >= 3, let space = CGColorSpace(name: CGColorSpace.linearSRGB),
               let linear = CGColor(colorSpace: space, components: [CGFloat(v[0]), CGFloat(v[1]), CGFloat(v[2]), 1]) else { return .white }
         return NSColor(cgColor: linear)?.usingColorSpace(.sRGB) ?? .white
-    }
-
-    private static func picture(_ data: Data) -> CGImage? {
-        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
-        let options: [CFString: Any] = [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceThumbnailMaxPixelSize: 1024]
-        return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
     }
 
     private static func wrap(_ mode: Int?) -> SCNWrapMode {
@@ -213,4 +245,8 @@ enum ModelPicture {
         for x in [20, 105, 190] { context.fill(CGRect(x: x, y: 78, width: 38, height: 30)) }
         return context.makeImage()
     }
+}
+
+private extension CGImage {
+    var hasAlpha: Bool { ![.none, .noneSkipFirst, .noneSkipLast].contains(alphaInfo) }
 }

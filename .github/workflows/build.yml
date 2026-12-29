@@ -27,6 +27,17 @@ jobs:
           xcrun swiftc tests/thumbnail.swift -o "$RUNNER_TEMP/thumbnail"
           "$RUNNER_TEMP/thumbnail" samples/chirami.glb icon.png | tee "$RUNNER_TEMP/icon"
           grep -E 'orange [1-9][0-9]% blue [1-9][0-9]% clear [1-9][0-9]%' "$RUNNER_TEMP/icon"
+      - name: A folder of large models gets its icons quickly
+        run: |
+          python3 tests/make_large.py "$RUNNER_TEMP/large" 20
+          cat "$RUNNER_TEMP"/large/* > /dev/null
+          xcrun swiftc tests/speed.swift -o "$RUNNER_TEMP/speed"
+          "$RUNNER_TEMP/speed" "$RUNNER_TEMP/large" 60
+      - name: Images are read correctly
+        run: |
+          mkdir "$RUNNER_TEMP/jpeg" && cp tests/jpeg.swift "$RUNNER_TEMP/jpeg/main.swift"
+          xcrun swiftc -O "$RUNNER_TEMP/jpeg/main.swift" Sources/SmallJPEG.swift -o "$RUNNER_TEMP/jpegtest"
+          "$RUNNER_TEMP/jpegtest" tests/jpeg
       - name: Damaged files are refused without a crash
         run: |
           cp tests/damaged.swift "$RUNNER_TEMP/main.swift"
