@@ -1,0 +1,25 @@
+#include <winver.h>
+#define TEXT_OF_(x) #x
+#define TEXT_OF(x) TEXT_OF_(x)
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION CHIRAMI_VERSION_COMMAS
+ PRODUCTVERSION CHIRAMI_VERSION_COMMAS
+ FILETYPE VFT_DLL
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "FileDescription", "Chirami3D preview and icons for 3D models"
+            VALUE "FileVersion", TEXT_OF(CHIRAMI_VERSION)
+            VALUE "LegalCopyright", "Chirami3D contributors. MIT License."
+            VALUE "ProductName", "Chirami3D"
+            VALUE "ProductVersion", TEXT_OF(CHIRAMI_VERSION)
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END

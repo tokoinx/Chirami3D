@@ -22,7 +22,7 @@
   "animationCount": "Hoạt ảnh",
   "missing": "Tệp ngoài không đọc được",
   "failed": "Không thể hiển thị tệp này.",
-  "externalGltf": "Tệp .gltf này tham chiếu đến các tệp khác (.bin hoặc hình ảnh).\nXem nhanh chỉ đọc được tệp đã chọn nên không thể hiển thị.\nHãy xuất thành .glb.",
+  "externalGltf": "Tệp .gltf này tham chiếu đến các tệp khác (.bin hoặc hình ảnh).\nBản xem trước chỉ đọc được tệp đã chọn nên không thể hiển thị.\nHãy xuất thành .glb.",
   "noScene": "Tệp không chứa cảnh nào.",
   "noShape": "Tệp không chứa hình dạng hiển thị được.",
   "crashed": "Bản xem trước đã dừng đột ngột. Tệp có thể quá lớn.",

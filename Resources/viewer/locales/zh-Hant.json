@@ -22,7 +22,7 @@
   "animationCount": "動畫",
   "missing": "無法讀取的外部檔案",
   "failed": "無法顯示此檔案。",
-  "externalGltf": "此 .gltf 參照了其他檔案（.bin 或圖片）。\n快速查看只能讀取所選檔案，因此無法顯示。\n請改為輸出 .glb。",
+  "externalGltf": "此 .gltf 參照了其他檔案（.bin 或圖片）。\n預覽只能讀取所選檔案，因此無法顯示。\n請改為輸出 .glb。",
   "noScene": "檔案中沒有場景。",
   "noShape": "檔案中沒有可顯示的形狀。",
   "crashed": "預覽意外停止。檔案可能過大。",

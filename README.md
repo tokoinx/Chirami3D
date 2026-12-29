@@ -4,7 +4,7 @@
 
 [![build](https://github.com/tokoinx/Chirami3D/actions/workflows/build.yml/badge.svg)](https://github.com/tokoinx/Chirami3D/actions/workflows/build.yml)
 
-**See 3D models in Finder, without opening an app.** Press the Space bar on a `.glb`, `.gltf` or `.fbx` file to look around the model. Files in `.glb` and `.gltf` format also show the model itself as their icon.
+**See 3D models in Finder and Windows Explorer, without opening an app.** Look around a `.glb`, `.gltf` or `.fbx` model with the Space bar on a Mac or in the preview pane on Windows. Files in `.glb` and `.gltf` format also show the model itself as their icon.
 
 [日本語の README](README.ja.md)
 
@@ -14,7 +14,7 @@
 
 ## Features
 
-- 3D pictures as Finder icons for `.glb` and `.gltf` files
+- 3D pictures as file icons for `.glb` and `.gltf` files
 - Drag to rotate, scroll or pinch to zoom, right-drag to pan
 - Plays animations, with a menu when the file has more than one
 - Shows triangle count, largest mesh, vertices, materials, texture size and dimensions, which is handy before importing into a game engine
@@ -22,14 +22,23 @@
 - The preview opens Draco, Meshopt and KTX2 compressed `.glb` files
 - Follows light and dark mode
 - 14 languages: English, 日本語, 简体中文, 繁體中文, 한국어, Español, Français, Deutsch, Italiano, Português (Brasil), Русский, Tiếng Việt, ไทย, Bahasa Indonesia
-- Works offline. The viewer page is blocked from contacting the internet
+- Works on macOS and Windows, and offline. The viewer page is blocked from contacting the internet
 
 ## Requirements
+
+**macOS**
 
 - macOS 13 or later, on Apple silicon or Intel (automatically tested on macOS 15 and 26; on Intel, the drawing of the Space bar preview is not covered by the tests)
 - Apple's command line tools, which are free. The installer offers to add them. Xcode itself is not needed
 
+**Windows**
+
+- Windows 10 (version 1809) or later, 64-bit, on Intel, AMD or ARM processors. The automatic tests run on Windows Server 2025 and Windows 11 on ARM
+- Microsoft Edge WebView2 Runtime for the preview pane. Windows 11 already has it
+
 ## Install
+
+### macOS
 
 Paste this line into Terminal and choose from the menu:
 
@@ -57,13 +66,38 @@ bash install.sh
 
 To skip the menu, add `all`, `preview`, `icons` or `uninstall` after `install.sh`. You can try the result on `samples/chirami.glb`.
 
+### Windows
+
+Paste this line into PowerShell and choose from the menu. Administrator rights are not needed.
+
+```powershell
+irm https://raw.githubusercontent.com/tokoinx/Chirami3D/main/windows/install.ps1 | iex
+```
+
+```
+  [1] Install everything (recommended)
+  [2] Preview pane only
+  [3] 3D icons in Explorer only
+  [4] Uninstall
+  [5] Quit
+```
+
+Then select a `.glb` file in Explorer and press **Alt + P** to open the preview pane. Run the same line again to update, change or uninstall.
+
+![Windows Explorer with 3D models as icons and a small character in the preview pane](docs/explorer.png)
+
+The files come from the [latest release](https://github.com/tokoinx/Chirami3D/releases/latest) and go to `%LOCALAPPDATA%\Programs\Chirami3D`. They are not digitally signed.
+
 ## Limitations
 
-- A `.gltf` file works only if its data is embedded. Quick Look can read only the selected file, so separate `.bin` files and images are out of reach. Export as `.glb` instead.
+- On Windows, the Space bar does nothing. Use the preview pane.
+- A `.gltf` file works only if its data is embedded. The preview can read only the selected file, so separate `.bin` files and images are out of reach. Export as `.glb` instead.
 - For the same reason, an `.fbx` file with external textures appears without them.
 - Icons are still pictures. `.fbx` files, files compressed with Draco or Meshopt, and files over 300 MB keep their normal icon. KTX2 textures appear as plain color.
 
 ## Troubleshooting
+
+### macOS
 
 If no preview or 3D icon appears:
 
@@ -76,9 +110,17 @@ If no preview or 3D icon appears:
 
 When reporting a problem, please include your macOS version and the output of `mdls -name kMDItemContentType file.glb`.
 
+### Windows
+
+- If icons do not appear, open Folder Options, View, and turn off "Always show icons, never thumbnails". Then reopen the folder.
+- If the preview pane says that WebView2 is needed, install the free [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/).
+- Explorer running as administrator does not show the icons, because Windows ignores apps installed for one user there.
+
+When reporting a problem, please include your Windows version and any code shown in the preview pane.
+
 ## Privacy
 
-The extensions run in Apple's sandbox and can read only the file being shown. They have the `com.apple.security.network.client` permission because macOS's web view does not start without it. The preview page's Content Security Policy blocks connections to any outside server.
+On macOS, the extensions run in Apple's sandbox and can read only the file being shown. They have the `com.apple.security.network.client` permission because macOS's web view does not start without it. On Windows, the preview runs in Windows' own preview host with its lowest level of rights. On both systems, the preview page's Content Security Policy blocks connections to any outside server.
 
 ## Development
 
@@ -92,7 +134,10 @@ The extensions run in Apple's sandbox and can read only the file being shown. Th
 | `Sources/Strings.swift` | Language selection |
 | `Sources/main.swift` | The app, which is also a simple viewer |
 | `web/viewer.js` | Source of the 3D viewer |
-| `Resources/viewer` | The built viewer and its translations |
+| `Resources/viewer` | The built viewer and its translations, shared by both systems |
+| `windows/src/preview.cpp`, `windows/src/thumbnail.cpp` | The Windows preview pane and icons |
+| `windows/src/model.cpp` | Reading a model and drawing its icon on Windows |
+| `windows/install.ps1` | The Windows installer |
 
 After changing `web/viewer.js`, rebuild it:
 
@@ -101,6 +146,15 @@ cd web
 npm ci
 npm run build
 ```
+
+To build the Windows version, use Visual Studio 2022 with C++ and CMake:
+
+```powershell
+cmake -S windows -B build -A x64
+cmake --build build --config Release
+```
+
+A new version number in `windows/CMakeLists.txt` publishes a release once all tests pass on `main`.
 
 ### Translations
 

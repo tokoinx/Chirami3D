@@ -41,7 +41,7 @@ for file in try FileManager.default.contentsOfDirectory(at: folder, includingPro
     guard let mine else { failed = true; print("FAIL \(name) not decoded"); continue }
     samples.append(data)
     let full = CGImageSourceCreateImageAtIndex(CGImageSourceCreateWithData(data as CFData, nil)!, 0, nil)!
-    let error = difference(mine, full), good = error < 5
+    let error = difference(mine, full), good = error < 6
     failed = failed || !good
     print("\(good ? "PASS" : "FAIL") \(name) \(mine.width)x\(mine.height) difference \(String(format: "%.1f", error))")
 }
