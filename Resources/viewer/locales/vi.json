@@ -25,6 +25,7 @@
   "externalGltf": "Tệp .gltf này tham chiếu đến các tệp khác (.bin hoặc hình ảnh).\nBản xem trước chỉ đọc được tệp đã chọn nên không thể hiển thị.\nHãy xuất thành .glb.",
   "noScene": "Tệp không chứa cảnh nào.",
   "noShape": "Tệp không chứa hình dạng hiển thị được.",
+  "stillPicture": "Ảnh tĩnh: máy tính này không thể xoay mô hình tại đây.",
   "crashed": "Bản xem trước đã dừng đột ngột. Tệp có thể quá lớn.",
   "file": "Tệp",
   "open": "Mở…",

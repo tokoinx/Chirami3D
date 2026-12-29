@@ -25,6 +25,7 @@
   "externalGltf": "File .gltf ini merujuk ke file lain (.bin atau gambar).\nPratinjau hanya dapat membaca file yang dipilih, sehingga tidak dapat menampilkannya.\nEkspor sebagai .glb.",
   "noScene": "File tidak berisi scene.",
   "noShape": "File tidak berisi bentuk yang dapat ditampilkan.",
+  "stillPicture": "Gambar diam: komputer ini tidak dapat menggerakkan model di sini.",
   "crashed": "Pratinjau berhenti tiba-tiba. File mungkin terlalu besar.",
   "file": "File",
   "open": "Buka…",

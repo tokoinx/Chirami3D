@@ -27,10 +27,11 @@ final class ThumbnailProvider: QLThumbnailProvider {
         guard size <= maximumBytes else { throw CocoaError(.fileReadTooLarge) }
         let data = try Data(contentsOf: request.fileURL, options: .mappedIfSafe)
         let side = min(request.maximumSize.width, request.maximumSize.height)
-        guard side > 0, let image = ModelPicture.draw(data, pixels: Int(min(max(side * request.scale, 64), 1024))) else {
+        guard side > 0, let picture = ModelPicture.draw(data, pixels: Int(min(max(side * request.scale, 64), 1024))) else {
             throw CocoaError(.fileReadCorruptFile)
         }
         let area = CGSize(width: side, height: side)
+        let image = NSImage(cgImage: picture, size: area)
         return QLThumbnailReply(contextSize: area, currentContextDrawing: {
             image.draw(in: CGRect(origin: .zero, size: area))
             return true

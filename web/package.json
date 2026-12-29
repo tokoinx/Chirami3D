@@ -2,7 +2,7 @@
   "name": "chirami3d-viewer",
   "private": true,
   "scripts": {
-    "build": "esbuild viewer.js --bundle --minify --format=iife --define:import.meta.url=__chirami3dBase --banner:js='var __chirami3dBase=location.href;' --target=safari16.4 --legal-comments=eof --outfile=../Resources/viewer/viewer.js && mkdir -p ../Resources/viewer/libs/draco ../Resources/viewer/libs/basis && cp node_modules/three/examples/jsm/libs/draco/gltf/draco_* ../Resources/viewer/libs/draco/ && cp node_modules/three/examples/jsm/libs/basis/basis_transcoder.* ../Resources/viewer/libs/basis/",
+    "build": "esbuild viewer.js --bundle --minify --format=iife --define:import.meta.url=__chirami3dBase --banner:js='var __chirami3dBase=location.href;' --target=safari14.1 --legal-comments=eof --outfile=../Resources/viewer/viewer.js && mkdir -p ../Resources/viewer/libs/draco ../Resources/viewer/libs/basis && cp node_modules/three/examples/jsm/libs/draco/gltf/draco_* ../Resources/viewer/libs/draco/ && cp node_modules/three/examples/jsm/libs/basis/basis_transcoder.* ../Resources/viewer/libs/basis/",
     "sample": "node make_sample.mjs"
   },
   "devDependencies": {

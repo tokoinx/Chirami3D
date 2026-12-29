@@ -25,6 +25,7 @@
   "externalGltf": "This .gltf file refers to separate files (.bin or images).\nThe preview can only read the file you selected, so it can’t be displayed.\nExport it as .glb instead.",
   "noScene": "The file contains no scene.",
   "noShape": "The file contains no visible shape.",
+  "stillPicture": "Still picture: this computer can’t show the model in motion here.",
   "crashed": "The preview stopped unexpectedly. The file may be too large.",
   "file": "File",
   "open": "Open…",

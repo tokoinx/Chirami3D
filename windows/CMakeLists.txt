@@ -1,6 +1,6 @@
 # Builds Chirami3D.dll:  cmake -S windows -B build -A x64 && cmake --build build --config Release
 cmake_minimum_required(VERSION 3.24)
-project(Chirami3D VERSION 1.4.0 LANGUAGES C CXX RC)
+project(Chirami3D VERSION 1.5.0 LANGUAGES C CXX RC)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

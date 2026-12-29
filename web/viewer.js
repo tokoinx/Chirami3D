@@ -31,8 +31,26 @@ function explain(err) {
   return t('failed') + '\n' + text.slice(0, 300);
 }
 
+/// Without WebGL 2 (macOS 11, or a computer without a graphics card) the app draws a still picture instead.
+async function showPicture(err) {
+  const answer = await fetch(base + 'model/picture').catch(() => null);
+  if (!answer?.ok) throw err;
+  const image = new Image();
+  image.src = URL.createObjectURL(await answer.blob());
+  $('stage').appendChild(image);
+  $('note').textContent = t('stillPicture');
+  $('note').hidden = false;
+  $('status').hidden = true;
+  document.body.dataset.state = 'picture';
+}
+
 function start() {
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  } catch (err) {
+    return showPicture(err);
+  }
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.toneMapping = THREE.NeutralToneMapping; // keeps colors close to the original
   $('stage').appendChild(renderer.domElement);
@@ -207,7 +225,7 @@ async function main() {
   document.documentElement.lang = lang;
   for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
   $('clips').setAttribute('aria-label', t('animations'));
-  start();
+  await start();
 }
 
 main().catch((e) => { console.error(e); fail(explain(e)); });

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' chirami3d: blob: 'unsafe-eval' 'wasm-unsafe-eval'; worker-src blob:; connect-src 'self' chirami3d: blob: data:; img-src 'self' chirami3d: blob: data:; style-src 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' chirami3d: blob: 'unsafe-eval' 'wasm-unsafe-eval'; worker-src blob:; child-src blob:; connect-src 'self' chirami3d: blob: data:; img-src 'self' chirami3d: blob: data:; style-src 'unsafe-inline'">
 <title>Chirami3D</title>
 <style>
 :root { color-scheme: light dark; --bg1:#f7f7f8; --bg2:#d5d7dc; --fg:#1d1d1f; --panel:rgba(255,255,255,.8); --on:#0a63d8; }
@@ -19,6 +19,8 @@ button, select { font: inherit; color: inherit; border: 0; border-radius: 8px; p
 select { max-width: 120px; }
 button:hover, select:hover { background: rgba(128,128,128,.22); }
 button[aria-pressed="true"] { background: var(--on); color: #fff; }
+#stage img { width: 100%; height: 100%; object-fit: contain; padding: 20px 20px 64px; }
+#note { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 16px); padding: 8px 14px; border-radius: 12px; background: var(--panel); text-align: center; }
 #info { position: fixed; left: 14px; top: 14px; margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--panel); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); display: grid; grid-template-columns: auto auto; gap: 2px 14px; pointer-events: none; }
 #info:empty { display: none; }
 dt { opacity: .7; } dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
@@ -28,6 +30,7 @@ dt { opacity: .7; } dd { margin: 0; text-align: right; font-variant-numeric: tab
 <div id="stage"></div>
 <div id="status" data-i18n="loading"></div>
 <dl id="info"></dl>
+<div id="note" hidden></div>
 <div id="bar" hidden>
   <button id="play" hidden data-i18n="play"></button>
   <select id="clips" hidden></select>

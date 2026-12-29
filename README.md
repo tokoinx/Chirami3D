@@ -28,7 +28,8 @@
 
 **macOS**
 
-- macOS 13 or later, on Apple silicon or Intel (automatically tested on macOS 15 and 26; on Intel, the drawing of the Space bar preview is not covered by the tests)
+- macOS 11 or later, on Apple silicon or Intel. The automatic tests run on macOS 15 and 26; on Intel, the test machine has no graphics card, so only the still picture described below is covered
+- macOS 11 and 12 have not been tried on a real Mac. The code is checked with the compilers and the Safari engine of that time. On macOS 11 the Space bar preview is expected to show a still picture, because WebGL 2 is not available to apps there
 - Apple's command line tools, which are free. The installer offers to add them. Xcode itself is not needed
 
 **Windows**

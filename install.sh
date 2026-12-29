@@ -67,7 +67,7 @@ choose() {
 }
 
 if [[ "$(uname)" != "Darwin" ]]; then msg "Please run this on macOS." "macOS で実行してください。"; exit 1; fi
-if [[ "$(sw_vers -productVersion | cut -d. -f1)" -lt 13 ]]; then msg "macOS 13 or later is required." "macOS 13 以降が必要です。"; exit 1; fi
+if [[ "$(sw_vers -productVersion | cut -d. -f1)" -lt 11 ]]; then msg "macOS 11 or later is required." "macOS 11 以降が必要です。"; exit 1; fi
 
 INTERACTIVE=no
 CHOICE="${1:-}"
@@ -107,7 +107,7 @@ WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 APP="$WORK/Chirami3D.app"
 PLUGINS="$APP/Contents/PlugIns"
-FLAGS=(-O -swift-version 5 -sdk "$(xcrun --sdk macosx --show-sdk-path)" -target "$(uname -m)-apple-macos13.0")
+FLAGS=(-O -swift-version 5 -sdk "$(xcrun --sdk macosx --show-sdk-path)" -target "$(uname -m)-apple-macos11.0")
 KEY=":NSExtension:NSExtensionAttributes:QLSupportedContentTypes"
 
 # Lists the type names this Mac uses for the given file extensions in an Info.plist
@@ -125,7 +125,7 @@ add_types() { # plist, extensions...
 
 # The C++ part that reads and draws models, one file per processor core
 build_core() {
-  local file jobs=() options=(-O2 -w -fvisibility=hidden -Icore/third_party -isysroot "$(xcrun --sdk macosx --show-sdk-path)" -target "$(uname -m)-apple-macos13.0")
+  local file jobs=() options=(-O2 -w -fvisibility=hidden -Icore/third_party -isysroot "$(xcrun --sdk macosx --show-sdk-path)" -target "$(uname -m)-apple-macos11.0")
   mkdir "$WORK/core"
   for file in core/*.cpp core/third_party/*.cpp core/third_party/meshopt/*.cpp; do
     xcrun clang++ -std=c++20 "${options[@]}" -c "$file" -o "$WORK/core/$(basename "$file").o" &
@@ -148,21 +148,22 @@ build_extension() { # name, plist, sources...
 
 msg "1/3 Building (this can take a minute)…" "1/3 組み立てています（1 分ほどかかることがあります）…"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$PLUGINS"
-xcrun swiftc "${FLAGS[@]}" -module-name Chirami3D Sources/main.swift Sources/ModelView.swift Sources/Strings.swift -o "$APP/Contents/MacOS/Chirami3D"
+build_core
+DRAW=(Sources/ModelPicture.swift Sources/SmallJPEG.swift -import-objc-header core/chirami_core.h "$WORK"/core/*.o -lc++)
+VIEWER=(Sources/ModelView.swift Sources/Strings.swift "${DRAW[@]}")
+xcrun swiftc "${FLAGS[@]}" -module-name Chirami3D Sources/main.swift "${VIEWER[@]}" -o "$APP/Contents/MacOS/Chirami3D"
 xcrun swiftc "${FLAGS[@]}" Sources/detect_types.swift -o "$WORK/detect_types"
 cp Resources/App-Info.plist "$APP/Contents/Info.plist"
 cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 if [[ $CHOICE != icons ]]; then
-  build_extension Chirami3DPreview Resources/Preview-Info.plist Sources/PreviewViewController.swift Sources/ModelView.swift Sources/Strings.swift
+  build_extension Chirami3DPreview Resources/Preview-Info.plist Sources/PreviewViewController.swift "${VIEWER[@]}"
   cp -R Resources/viewer "$PLUGINS/Chirami3DPreview.appex/Contents/Resources/viewer"
   add_types "$PLUGINS/Chirami3DPreview.appex/Contents/Info.plist" glb gltf fbx
 else
   cp -R Resources/viewer "$APP/Contents/Resources/viewer" # the app's own viewer needs these
 fi
 if [[ $CHOICE != preview ]]; then
-  build_core
-  build_extension Chirami3DThumbnail Resources/Thumbnail-Info.plist Sources/ThumbnailProvider.swift Sources/ModelPicture.swift Sources/SmallJPEG.swift \
-    -import-objc-header core/chirami_core.h "$WORK"/core/*.o -lc++
+  build_extension Chirami3DThumbnail Resources/Thumbnail-Info.plist Sources/ThumbnailProvider.swift "${DRAW[@]}"
   add_types "$PLUGINS/Chirami3DThumbnail.appex/Contents/Info.plist" glb gltf fbx
 fi
 
@@ -191,8 +192,8 @@ refresh
 
 echo
 if [[ $MISSING == yes ]]; then
-  msg "Installed, but macOS has not turned it on yet. In System Settings, search for \"Extensions\" and turn on Chirami3D under Quick Look." \
-    "導入しましたが、まだ有効になっていません。システム設定で「拡張機能」を検索し、クイックルックの Chirami3D をオンにしてください。"
+  msg "Installed, but macOS has not turned it on yet. In System Settings (System Preferences on macOS 12 or earlier), search for \"Extensions\" and turn on Chirami3D under Quick Look." \
+    "導入しましたが、まだ有効になっていません。システム設定（macOS 12 以前はシステム環境設定）で「拡張機能」を検索し、クイックルックの Chirami3D をオンにしてください。"
 else
   msg "Done." "完了しました。"
 fi

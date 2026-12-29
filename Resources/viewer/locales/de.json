@@ -25,6 +25,7 @@
   "externalGltf": "Diese .gltf-Datei verweist auf weitere Dateien (.bin oder Bilder).\nDie Vorschau kann nur die ausgewählte Datei lesen und sie daher nicht anzeigen.\nExportiere sie stattdessen als .glb.",
   "noScene": "Die Datei enthält keine Szene.",
   "noShape": "Die Datei enthält keine sichtbare Form.",
+  "stillPicture": "Standbild: Auf diesem Computer lässt sich das Modell hier nicht bewegen.",
   "crashed": "Die Vorschau wurde unerwartet beendet. Die Datei ist möglicherweise zu groß.",
   "file": "Ablage",
   "open": "Öffnen …",

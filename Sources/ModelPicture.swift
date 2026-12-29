@@ -3,10 +3,10 @@ import ImageIO
 
 /// Draws a still picture of a model. The drawing itself is in core/, shared with the Windows version.
 enum ModelPicture {
-    static func draw(_ data: Data, pixels: Int) -> NSImage? {
+    static func draw(_ data: Data, pixels: Int) -> CGImage? {
         let picture = data.withUnsafeBytes { bytes in
             chirami_draw(bytes.bindMemory(to: UInt8.self).baseAddress, bytes.count, Int32(pixels), { data, size, side, _ in
-                guard let data else { return ChiramiImage() }
+                guard let data = data else { return ChiramiImage() }
                 let encoded = Data(bytesNoCopy: UnsafeMutableRawPointer(mutating: data), count: size, deallocator: .none)
                 return ModelPicture.pixels(of: ModelPicture.decode(encoded, side: Int(side)))
             }, nil)
@@ -14,11 +14,10 @@ enum ModelPicture {
         guard let rgba = picture.rgba, let space = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
         let width = Int(picture.width), height = Int(picture.height)
         let result = Data(bytesNoCopy: rgba, count: width * height * 4, deallocator: .free)
-        guard let provider = CGDataProvider(data: result as CFData),
-              let image = CGImage(width: width, height: height, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: width * 4, space: space,
-                                  bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.last.rawValue), provider: provider,
-                                  decode: nil, shouldInterpolate: true, intent: .defaultIntent) else { return nil }
-        return NSImage(cgImage: image, size: NSSize(width: width, height: height))
+        guard let provider = CGDataProvider(data: result as CFData) else { return nil }
+        return CGImage(width: width, height: height, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: width * 4, space: space,
+                       bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.last.rawValue), provider: provider,
+                       decode: nil, shouldInterpolate: true, intent: .defaultIntent)
     }
 
     /// Decodes a texture no larger than an icon needs.
@@ -33,7 +32,7 @@ enum ModelPicture {
     }
 
     private static func pixels(of image: CGImage?) -> ChiramiImage {
-        guard let image, let space = CGColorSpace(name: CGColorSpace.sRGB), (1...32768).contains(image.width), (1...32768).contains(image.height),
+        guard let image = image, let space = CGColorSpace(name: CGColorSpace.sRGB), (1...32768).contains(image.width), (1...32768).contains(image.height),
               let memory = calloc(image.width * image.height, 4) else { return ChiramiImage() }
         let opaque = [.none, .noneSkipFirst, .noneSkipLast].contains(image.alphaInfo)
         guard let context = CGContext(data: memory, width: image.width, height: image.height, bitsPerComponent: 8, bytesPerRow: image.width * 4, space: space,

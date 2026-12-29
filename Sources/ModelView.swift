@@ -55,8 +55,9 @@ final class ModelView: NSView, WKNavigationDelegate {
     }
 
     /// Refuses to navigate anywhere outside the bundled page.
-    func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {
-        action.request.url?.scheme == ModelSchemeHandler.scheme ? .allow : .cancel
+    @objc(webView:decidePolicyForNavigationAction:decisionHandler:)
+    func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        decisionHandler(action.request.url?.scheme == ModelSchemeHandler.scheme ? .allow : .cancel)
     }
 
     private func showMessage(_ text: String) {
@@ -100,8 +101,10 @@ final class ModelSchemeHandler: NSObject, WKURLSchemeHandler {
         guard let url = task.request.url else { return }
         // Only the selected file is ever handed over, never its neighbors
         if url.path.hasPrefix("/model/") {
-            if let model, url.path == "/model/current" {
+            if let model = model, url.path == "/model/current" {
                 reply(task, url, 200, "application/octet-stream", model)
+            } else if url.path == "/model/picture", let picture = stillPicture() {
+                reply(task, url, 200, "image/png", picture)
             } else {
                 reply(task, url, 404, "text/plain", Data())
             }
@@ -117,6 +120,12 @@ final class ModelSchemeHandler: NSObject, WKURLSchemeHandler {
     }
 
     func webView(_ webView: WKWebView, stop task: WKURLSchemeTask) {} // Every request is answered at once
+
+    /// Asked for only when the page cannot use WebGL 2, as on macOS 11.
+    private func stillPicture() -> Data? {
+        guard let model = model, let picture = ModelPicture.draw(model, pixels: 1024) else { return nil }
+        return NSBitmapImageRep(cgImage: picture).representation(using: .png, properties: [:])
+    }
 
     private func reply(_ task: WKURLSchemeTask, _ url: URL, _ status: Int, _ type: String, _ data: Data) {
         let headers = ["Content-Type": type, "Content-Length": String(data.count), "Cache-Control": "no-store"]

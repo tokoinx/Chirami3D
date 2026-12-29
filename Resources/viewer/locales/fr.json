@@ -25,6 +25,7 @@
   "externalGltf": "Ce fichier .gltf fait référence à d’autres fichiers (.bin ou images).\nL’aperçu ne peut lire que le fichier sélectionné et ne peut donc pas l’afficher.\nExportez-le plutôt en .glb.",
   "noScene": "Le fichier ne contient aucune scène.",
   "noShape": "Le fichier ne contient aucune forme visible.",
+  "stillPicture": "Image fixe : cet ordinateur ne peut pas animer le modèle ici.",
   "crashed": "L’aperçu s’est arrêté de façon inattendue. Le fichier est peut-être trop volumineux.",
   "file": "Fichier",
   "open": "Ouvrir…",

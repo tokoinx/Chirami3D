@@ -12,6 +12,14 @@ enum SmallJPEG {
         var stride = 0, plane: [UInt8] = [], last: Int32 = 0
     }
 
+    /// Swift versions for macOS 11 have no loadUnaligned. This compiles to the same single load.
+    @inline(__always)
+    private static func eightBytes(_ source: UnsafeRawPointer) -> UInt64 {
+        var value: UInt64 = 0
+        memcpy(&value, source, 8)
+        return value.bigEndian
+    }
+
     /// `side` is the smallest useful size of the result; smaller pictures are left to ImageIO at once.
     static func decode(_ data: Data, side: Int) -> CGImage? {
         data.withUnsafeBytes { decode($0, side) }
@@ -167,7 +175,7 @@ enum SmallJPEG {
                             for x in 0..<c.h {
                                 guard bit <= endBit else { return false }
                                 // The average, stored as the difference from the previous one
-                                var window = source.loadUnaligned(fromByteOffset: bit >> 3, as: UInt64.self).bigEndian << UInt64(bit & 7)
+                                var window = eightBytes(source + (bit >> 3)) << UInt64(bit & 7)
                                 let entry = c.dc[Int(window >> 48)]
                                 let codeLength = Int(entry & 0xFF), bits = Int(entry >> 8)
                                 guard codeLength > 0 else { return false }
@@ -182,7 +190,7 @@ enum SmallJPEG {
                                 // The details: only their lengths matter
                                 var k = 1
                                 while k < 64 {
-                                    window = source.loadUnaligned(fromByteOffset: bit >> 3, as: UInt64.self).bigEndian << UInt64(bit & 7)
+                                    window = eightBytes(source + (bit >> 3)) << UInt64(bit & 7)
                                     for _ in 0..<2 { // one load holds at least two steps
                                         let steps = c.quick[Int(window >> 52)]
                                         var length = Int(steps & 0xFF), places = Int(steps >> 8 & 0xFF)
