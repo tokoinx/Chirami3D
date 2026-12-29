@@ -1,0 +1,4 @@
+LIBRARY Chirami3D
+EXPORTS
+    DllGetClassObject PRIVATE
+    DllCanUnloadNow PRIVATE

@@ -179,6 +179,7 @@ function start() {
 
     const toggle = (id, fn) => { $(id).onclick = () => { const v = $(id).getAttribute('aria-pressed') !== 'true'; $(id).setAttribute('aria-pressed', v); fn(v); invalidate(); }; };
     toggle('info-btn', (v) => { $('info').hidden = !v; });
+    if (innerWidth < 560) $('info-btn').click(); // in a narrow pane the details would cover the model
     toggle('wire', (v) => { for (const m of mats) if ('wireframe' in m) m.wireframe = v; });
     toggle('grid', (v) => { grid.visible = v; });
     toggle('spin', (v) => { controls.autoRotate = v; });

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Writes COUNT models like those from AI 3D generators: about 30,000 triangles and one 8192x8192 JPEG each.
-usage: make_large.py FOLDER COUNT    needs macOS (sips)"""
+usage: make_large.py FOLDER COUNT    needs macOS, or Pillow elsewhere"""
 import array, json, math, os, random, struct, subprocess, sys, tempfile
 
 folder, count = sys.argv[1], int(sys.argv[2])
@@ -8,10 +8,14 @@ os.makedirs(folder, exist_ok=True)
 with tempfile.TemporaryDirectory() as work:
     side, noise = 8192, random.Random(1)
     rows = [bytes(v for x in range(side // 8) for c in range(3) for v in [noise.randrange(60, 230)]) for _ in range(side // 8)]
-    with open(f'{work}/a.ppm', 'wb') as f: # small picture, enlarged by sips
+    with open(f'{work}/a.ppm', 'wb') as f: # small picture, enlarged below
         f.write(b'P6 %d %d 255\n' % (side // 8, side // 8) + b''.join(rows))
-    subprocess.run(['sips', '-s', 'format', 'jpeg', '-s', 'formatOptions', '80', '-z', str(side), str(side),
-                    f'{work}/a.ppm', '--out', f'{work}/a.jpg'], check=True, stdout=subprocess.DEVNULL)
+    if sys.platform == 'darwin':
+        subprocess.run(['sips', '-s', 'format', 'jpeg', '-s', 'formatOptions', '80', '-z', str(side), str(side),
+                        f'{work}/a.ppm', '--out', f'{work}/a.jpg'], check=True, stdout=subprocess.DEVNULL)
+    else:
+        from PIL import Image
+        Image.open(f'{work}/a.ppm').resize((side, side), Image.BICUBIC).save(f'{work}/a.jpg', quality=80)
     picture = open(f'{work}/a.jpg', 'rb').read()
 
 N = 122

@@ -22,7 +22,7 @@
   "animationCount": "Animações",
   "missing": "Arquivos externos ilegíveis",
   "failed": "Não é possível exibir este arquivo.",
-  "externalGltf": "Este .gltf faz referência a outros arquivos (.bin ou imagens).\nA Visualização Rápida só pode ler o arquivo selecionado, por isso não é possível exibi-lo.\nExporte-o como .glb.",
+  "externalGltf": "Este .gltf faz referência a outros arquivos (.bin ou imagens).\nA pré-visualização só pode ler o arquivo selecionado, por isso não é possível exibi-lo.\nExporte-o como .glb.",
   "noScene": "O arquivo não contém nenhuma cena.",
   "noShape": "O arquivo não contém nenhuma forma visível.",
   "crashed": "A pré-visualização parou inesperadamente. O arquivo pode ser grande demais.",

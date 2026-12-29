@@ -22,7 +22,7 @@
   "animationCount": "Animasi",
   "missing": "File eksternal tak terbaca",
   "failed": "File ini tidak dapat ditampilkan.",
-  "externalGltf": "File .gltf ini merujuk ke file lain (.bin atau gambar).\nLihat Cepat hanya dapat membaca file yang dipilih, sehingga tidak dapat menampilkannya.\nEkspor sebagai .glb.",
+  "externalGltf": "File .gltf ini merujuk ke file lain (.bin atau gambar).\nPratinjau hanya dapat membaca file yang dipilih, sehingga tidak dapat menampilkannya.\nEkspor sebagai .glb.",
   "noScene": "File tidak berisi scene.",
   "noShape": "File tidak berisi bentuk yang dapat ditampilkan.",
   "crashed": "Pratinjau berhenti tiba-tiba. File mungkin terlalu besar.",

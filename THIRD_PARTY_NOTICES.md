@@ -12,4 +12,11 @@ The viewer in `Resources/viewer` includes the following software. Version number
 | [Draco](https://github.com/google/draco) | Apache License 2.0, © Google | Draco compression |
 | [Basis Universal](https://github.com/BinomialLLC/basis_universal) | Apache License 2.0, © Binomial LLC | KTX2 textures |
 
-License texts: [MIT (three.js)](licenses/three.txt), [Apache License 2.0](licenses/Apache-2.0.txt).
+The Windows version also includes:
+
+| Software | License | Used for |
+| --- | --- | --- |
+| [cgltf](https://github.com/jkuhlmann/cgltf), with [jsmn](https://github.com/zserge/jsmn) | MIT, © Johannes Kuhlmann; MIT, © Serge A. Zaitsev | Reading glTF files |
+| [WebView2 Loader](https://aka.ms/webview) | BSD-style, © Microsoft Corporation | Starting WebView2. The license text is in the Windows package |
+
+License texts: [MIT (three.js)](licenses/three.txt), [Apache License 2.0](licenses/Apache-2.0.txt), [cgltf and jsmn](windows/third_party/cgltf.h) (at the end of the file).

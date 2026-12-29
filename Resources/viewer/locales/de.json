@@ -22,7 +22,7 @@
   "animationCount": "Animationen",
   "missing": "Nicht lesbare externe Dateien",
   "failed": "Diese Datei kann nicht angezeigt werden.",
-  "externalGltf": "Diese .gltf-Datei verweist auf weitere Dateien (.bin oder Bilder).\nDie Übersicht kann nur die ausgewählte Datei lesen und sie daher nicht anzeigen.\nExportiere sie stattdessen als .glb.",
+  "externalGltf": "Diese .gltf-Datei verweist auf weitere Dateien (.bin oder Bilder).\nDie Vorschau kann nur die ausgewählte Datei lesen und sie daher nicht anzeigen.\nExportiere sie stattdessen als .glb.",
   "noScene": "Die Datei enthält keine Szene.",
   "noShape": "Die Datei enthält keine sichtbare Form.",
   "crashed": "Die Vorschau wurde unerwartet beendet. Die Datei ist möglicherweise zu groß.",

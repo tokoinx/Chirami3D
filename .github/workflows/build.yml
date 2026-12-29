@@ -106,3 +106,128 @@ jobs:
           cd Resources/viewer/locales
           jq -S keys en.json > /tmp/en
           for file in *.json; do jq -S keys "$file" | diff /tmp/en - || { echo "$file"; exit 1; }; done
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, platform: x64 }
+          - { os: windows-11-arm, platform: arm64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    env:
+      ZIP: Chirami3D-windows-${{ matrix.platform }}.zip
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build
+        run: |
+          cmake -S windows -B build -A ${{ matrix.platform }}
+          if ($LASTEXITCODE) { exit 1 }
+          cmake --build build --config Release
+          if ($LASTEXITCODE) { exit 1 }
+          copy build/Release/chirami_test.exe .
+      - name: Package
+        run: |
+          mkdir package | Out-Null
+          copy build/Release/Chirami3D.dll, LICENSE, THIRD_PARTY_NOTICES.md package
+          copy -Recurse Resources/viewer, licenses package
+          copy build/_deps/webview2-src/LICENSE.txt package/licenses/WebView2.txt
+          Compress-Archive package/* $env:ZIP
+      - name: A user without administrator rights can install, change and remove it
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $false
+          $pass = 'Aa1!' + [Guid]::NewGuid().ToString('N').Substring(0, 9)
+          net user visitor $pass /add | Out-Null
+          icacls . /grant '*S-1-1-0:(OI)(CI)F' /T /Q | Out-Null
+          function visitor($command, $expected = 0) {
+            .\chirami_test.exe user visitor $pass $command | Out-Host
+            if ($LASTEXITCODE -ne $expected) { throw "exit code $LASTEXITCODE from: $command" }
+          }
+          $install = "powershell -ExecutionPolicy Bypass -File windows\install.ps1"
+          $previews = 'reg query HKCU\Software\Microsoft\Windows\CurrentVersion\PreviewHandlers /v {4C1D5C0B-0F0E-4F63-9C52-6D2B6C3A7E12}'
+          Set-Content damaged.glb 'glTF, but not really'
+          copy samples\chirami.glb after.glb
+          visitor "cmd /c (echo 9& echo 3)| $install -Zip $env:ZIP"
+          visitor 'chirami_test.exe icon samples\chirami.glb icon.png'
+          visitor 'chirami_test.exe none damaged.glb'
+          visitor $previews 1
+          visitor "$install all -Zip $env:ZIP"
+          visitor $previews
+          visitor "cmd /c (echo 4)| $install"
+          visitor $previews 1
+          visitor 'chirami_test.exe none after.glb'
+          visitor 'cmd /c if exist %LOCALAPPDATA%\Programs\Chirami3D exit 5'
+          visitor 'reg query HKCU\Software\Classes /s /f 4C1D5C0B' 1
+          exit 0 # the last command is meant to find nothing
+      - name: The preview pane and icons work
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $false
+          function plain($command) {
+            .\chirami_test.exe plain $command | Out-Host
+            if ($LASTEXITCODE) { throw "exit code $LASTEXITCODE from: $command" }
+          }
+          plain "powershell -ExecutionPolicy Bypass -File windows\install.ps1 all -Zip $env:ZIP"
+          plain 'chirami_test.exe preview samples\chirami.glb preview.png'
+          pip install pillow | Out-Null
+          python tests/make_large.py large 20
+          plain 'chirami_test.exe icons large 100'
+      - name: Explorer shows both
+        if: matrix.platform == 'x64'
+        continue-on-error: true # depends on the desktop of the test machine
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $false
+          Set-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon' AutoRestartShell 0
+          Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' IconsOnly 0 -Type DWord # off by default on Windows Server
+          # This machine's only signed-in user is an administrator, for whom Explorer ignores per-user classes
+          $class = 'SOFTWARE\Classes\CLSID\{4C1D5C0B-0F0E-4F63-9C52-6D2B6C3A7E11}'
+          reg copy "HKCU\$class" "HKLM\$class" /s /f
+          Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue; Start-Sleep 2
+          .\chirami_test.exe plain 'cmd /c start explorer.exe'; Start-Sleep 8
+          mkdir Models | Out-Null; copy samples\chirami.glb Models; copy large\model003.glb Models\asteroid.glb
+          .\chirami_test.exe plain 'powershell -ExecutionPolicy Bypass -File windows\tests\explorer.ps1 Models\chirami.glb'; Start-Sleep 12
+          .\chirami_test.exe plain 'chirami_test.exe screen explorer.png'
+          "PNG explorer.png " + [Convert]::ToBase64String([IO.File]::ReadAllBytes("$pwd\explorer.png"))
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: windows-screenshots-${{ matrix.platform }}
+          path: "*.png"
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v5
+        with:
+          name: package-${{ matrix.platform }}
+          path: Chirami3D-windows-*.zip
+          if-no-files-found: error
+  release:
+    # Publishes the Windows files once for each new version, after every test has passed
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [macos, viewer, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: package-*
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="v$(sed -n 's/.*Chirami3D VERSION \([0-9.]*\).*/\1/p' windows/CMakeLists.txt)"
+          if gh release view "$version" >/dev/null 2>&1; then echo "$version is already published"; exit 0; fi
+          sha256sum Chirami3D-windows-*.zip | tee SHA256SUMS.txt
+          gh release create "$version" Chirami3D-windows-*.zip SHA256SUMS.txt --target "$GITHUB_SHA" --title "Chirami3D ${version#v}" \
+            --notes "To install, use the one-line command for macOS or Windows in the [README](https://github.com/$GITHUB_REPOSITORY#install). The files below are what the Windows installer downloads."
+  windows-one-line:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: release
+    runs-on: windows-latest
+    steps:
+      - name: The published one-line installer works
+        shell: powershell
+        run: |
+          '1' | powershell -NoProfile -Command "irm https://raw.githubusercontent.com/${{ github.repository }}/main/windows/install.ps1 | iex"
+          (Get-ItemProperty HKCU:\Software\Chirami3D).Version
+          if (-not (Test-Path (Join-Path (Get-ItemProperty HKCU:\Software\Chirami3D).Folder 'Chirami3D.dll'))) { exit 1 }
