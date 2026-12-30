@@ -1,5 +1,6 @@
 name: "Report how it works"
 description: "Tell us whether icons and the preview appear on your computer. Good news is welcome too."
+title: "How it works on my computer"
 body:
   - type: markdown
     attributes:
@@ -9,6 +10,7 @@ body:
     attributes:
       label: "System"
       options:
+        - "Choose…"
         - "macOS 11"
         - "macOS 12"
         - "macOS 13"
@@ -25,6 +27,7 @@ body:
     attributes:
       label: "Processor"
       options:
+        - "Choose…"
         - "Apple silicon"
         - "Intel / AMD"
         - "ARM (Windows)"
@@ -36,6 +39,7 @@ body:
     attributes:
       label: "Do 3D icons appear?"
       options:
+        - "Choose…"
         - "Yes"
         - "Only for some files"
         - "No"
@@ -47,6 +51,7 @@ body:
     attributes:
       label: "Does the preview appear? (Space bar on macOS, preview pane on Windows)"
       options:
+        - "Choose…"
         - "Yes, and I can rotate the model"
         - "Yes, as a still picture"
         - "No"

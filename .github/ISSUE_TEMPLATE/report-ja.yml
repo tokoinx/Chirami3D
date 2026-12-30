@@ -1,5 +1,6 @@
 name: "動作の報告（日本語）"
 description: "お使いのパソコンで、アイコンとプレビューが出たかを教えてください。｢動いた｣ という報告も歓迎です。"
+title: "動作の報告"
 body:
   - type: markdown
     attributes:
@@ -9,6 +10,7 @@ body:
     attributes:
       label: "OS"
       options:
+        - "選んでください"
         - "macOS 11"
         - "macOS 12"
         - "macOS 13"
@@ -25,6 +27,7 @@ body:
     attributes:
       label: "プロセッサー"
       options:
+        - "選んでください"
         - "Apple シリコン"
         - "Intel / AMD"
         - "ARM (Windows)"
@@ -36,6 +39,7 @@ body:
     attributes:
       label: "3D のアイコンは出ましたか？"
       options:
+        - "選んでください"
         - "出た"
         - "一部のファイルだけ出た"
         - "出ない"
@@ -47,6 +51,7 @@ body:
     attributes:
       label: "プレビューは出ましたか？（macOS はスペースキー、Windows はプレビュー ウィンドウ）"
       options:
+        - "選んでください"
         - "出た。回転もできる"
         - "静止画で出た"
         - "出ない"
