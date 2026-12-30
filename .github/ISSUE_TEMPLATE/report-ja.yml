@@ -1,0 +1,60 @@
+name: "動作の報告（日本語）"
+description: "お使いのパソコンで、アイコンとプレビューが出たかを教えてください。｢動いた｣ という報告も歓迎です。"
+body:
+  - type: markdown
+    attributes:
+      value: "1 分ほどで終わります。macOS 11 ・ 12 と Windows での結果は、特に助かります。この画面は誰でも見られるので、公開したくないモデルや画像は載せないでください。"
+  - type: dropdown
+    id: os
+    attributes:
+      label: "OS"
+      options:
+        - "macOS 11"
+        - "macOS 12"
+        - "macOS 13"
+        - "macOS 14"
+        - "macOS 15"
+        - "macOS 26"
+        - "Windows 10"
+        - "Windows 11"
+        - "その他（下に書いてください）"
+    validations:
+      required: true
+  - type: dropdown
+    id: cpu
+    attributes:
+      label: "プロセッサー"
+      options:
+        - "Apple シリコン"
+        - "Intel / AMD"
+        - "ARM (Windows)"
+        - "わからない"
+    validations:
+      required: true
+  - type: dropdown
+    id: icons
+    attributes:
+      label: "3D のアイコンは出ましたか？"
+      options:
+        - "出た"
+        - "一部のファイルだけ出た"
+        - "出ない"
+        - "試していない"
+    validations:
+      required: true
+  - type: dropdown
+    id: preview
+    attributes:
+      label: "プレビューは出ましたか？（macOS はスペースキー、Windows はプレビュー ウィンドウ）"
+      options:
+        - "出た。回転もできる"
+        - "静止画で出た"
+        - "出ない"
+        - "試していない"
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: "そのほか（任意）"
+      description: "OS の詳しいバージョン、ファイルの種類（.glb ・ .gltf ・ .fbx）、表示されたメッセージなど。macOS で出ないときは、`mdls -name kMDItemContentType ファイル.glb` の結果があると助かります。"

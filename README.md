@@ -37,6 +37,8 @@
 - Windows 10 (version 1809) or later, 64-bit, on Intel, AMD or ARM processors. The automatic tests run on Windows Server 2025 and Windows 11 on ARM
 - Microsoft Edge WebView2 Runtime for the preview pane. Windows 11 already has it
 
+**Do you have a Windows PC, or a Mac with macOS 11 or 12?** Please [tell us how it works](https://github.com/tokoinx/Chirami3D/issues/new?template=report.yml). It takes about a minute, and "it works" helps too.
+
 ## Install
 
 ### macOS

@@ -35,6 +35,8 @@
 - 64 ビットの Windows 10（バージョン 1809）以降。Intel ・ AMD ・ ARM のどれでも使えます。自動検査は、Windows Server 2025 と ARM 版 Windows 11 で行っています
 - プレビューには Microsoft Edge WebView2 ランタイム。Windows 11 には最初から入っています
 
+**Windows パソコンや、macOS 11 ・ 12 の Mac をお持ちの方へ：**[動いたかどうかを教えてください](https://github.com/tokoinx/Chirami3D/issues/new?template=report-ja.yml)。1 分ほどで終わり、｢動いた｣ という報告だけでも助かります。
+
 ## 入れ方
 
 ### macOS

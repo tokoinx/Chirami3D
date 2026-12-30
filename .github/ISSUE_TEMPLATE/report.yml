@@ -1,0 +1,60 @@
+name: "Report how it works"
+description: "Tell us whether icons and the preview appear on your computer. Good news is welcome too."
+body:
+  - type: markdown
+    attributes:
+      value: "It takes about a minute. Reports from macOS 11, macOS 12 and Windows computers are especially helpful. This page is public, so please do not attach models or screenshots you want to keep private."
+  - type: dropdown
+    id: os
+    attributes:
+      label: "System"
+      options:
+        - "macOS 11"
+        - "macOS 12"
+        - "macOS 13"
+        - "macOS 14"
+        - "macOS 15"
+        - "macOS 26"
+        - "Windows 10"
+        - "Windows 11"
+        - "Other (write it below)"
+    validations:
+      required: true
+  - type: dropdown
+    id: cpu
+    attributes:
+      label: "Processor"
+      options:
+        - "Apple silicon"
+        - "Intel / AMD"
+        - "ARM (Windows)"
+        - "Not sure"
+    validations:
+      required: true
+  - type: dropdown
+    id: icons
+    attributes:
+      label: "Do 3D icons appear?"
+      options:
+        - "Yes"
+        - "Only for some files"
+        - "No"
+        - "Not tried"
+    validations:
+      required: true
+  - type: dropdown
+    id: preview
+    attributes:
+      label: "Does the preview appear? (Space bar on macOS, preview pane on Windows)"
+      options:
+        - "Yes, and I can rotate the model"
+        - "Yes, as a still picture"
+        - "No"
+        - "Not tried"
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: "Anything else? (optional)"
+      description: "The exact system version, the kind of file (.glb, .gltf or .fbx), and any message you saw. If something fails on macOS, the result of `mdls -name kMDItemContentType your-file.glb` helps."
